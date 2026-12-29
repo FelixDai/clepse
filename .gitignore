@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+dist-*/
+build/
+out/
+target/
+*.tsbuildinfo
+
+# Local environment
+.env
+.env.*
+!.env.example
+.wrangler/
+.dev.vars
+
+# Runtime data / local databases (never commit user data)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+data/
+.local/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.shared.json
+
+# Logs / coverage
+*.log
+npm-debug.log*
+pnpm-debug.log*
+coverage/
+
+# Local-only working notes & milestone progress (kept on disk, NOT in git)
+.progress/
+PROGRESS.md
+docs/local/
+
+# Pre-existing local script, unrelated to this project
+freeze_probe.ps1
+
+# Scratch / private
+*.local.*
+tmp/
+scratch/
