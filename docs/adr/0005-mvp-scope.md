@@ -1,82 +1,84 @@
-# ADR 0005：MVP 范围与交付顺序
+# ADR 0005: MVP Scope and Delivery Order
 
-- 状态：已采纳
-- 日期：2026-11-23
-- 关联：ADR 0001（单应用 + 薄壳）、ADR 0003（默认本地）
+> **English** | [中文](0005-mvp-scope.zh-CN.md)
 
-## 背景
+- Status: Accepted
+- Date: 2026-11-23
+- Related: ADR 0001 (single app + thin shells), ADR 0003 (local-first default)
 
-方案演进到 v1.1 时，能力清单已经很长：本地/在线双模式、可替换 UI、两版服务端、导出三格式、桌面与移动薄壳。如果不划定 MVP，会出现两个典型问题：
+## Context
 
-1. **优先级倒挂**：为了"多端"先做薄壳，导致最贵的内核迟迟没验证。
-2. **范围蔓延**：可替换 UI、Workers、附件、E2EE 都在"要做"里，但没有任何一条被明确排后。
+By v1.1 the capability list had grown long: local/online dual mode, replaceable UI, two server versions, three export formats, desktop and mobile shells. Without drawing an MVP line, two typical problems appear:
 
-因此需要一次明确的范围裁剪与顺序排序。
+1. **Inverted priorities**: building shells first for "multi-platform", leaving the most valuable core unvalidated.
+2. **Scope creep**: replaceable UI, Workers, attachments and E2EE are all "to do", but none was explicitly deferred.
 
-## 决策
+So an explicit scope cut and ordering is needed.
 
-### 1. MVP：先做本地模式 + 可选同步，只做 Web
+## Decision
 
-| 范围 | 内容 | 完成标志 |
+### 1. MVP: Local Mode First + Optional Sync, Web Only
+
+| Scope | Content | Done when |
 | --- | --- | --- |
-| 本地模式（核心） | Web + OPFS-SQLite CRUD、时钟/opId、outbox、三格式导出、JSON/YAML 导入、PWA 离线、多标签页 | **纯本地已可用可交付** |
-| 同步内核 | `server-core` + `apps/server`、HLC、字段级合并、ws-duplex | 同步内核打通 |
-| 模式切换 | 本地↔在线切换、本地数据上传、自动降级 | **MVP 完成** |
+| Local mode (core) | Web + OPFS-SQLite CRUD, clocks/opId, outbox, three export formats, JSON/YAML import, PWA offline, multi-tab | **Local-only usable and shippable** |
+| Sync core | `server-core` + `apps/server`, HLC, field-level merge, ws-duplex | Sync core works end-to-end |
+| Mode switching | Local↔online switching, local data upload, auto-fallback | **MVP complete** |
 
-判定 MVP 完成的标准只有一条：**一个用户能在浏览器里完整使用清单，并且可选地连上自己跑的服务端实现多设备同步**。不含桌面、不含移动、不含可替换 UI。
+The single criterion for MVP completion: **a user can fully use the list app in a browser and optionally connect to a self-run server for multi-device sync.** No desktop, no mobile, no replaceable UI.
 
-### 2. Web 先行
+### 2. Web First
 
-理由不是"Web 更简单"，而是**验证成本最低**：
+Not because "Web is simpler", but because **validation cost is lowest**:
 
-- 一个 OPFS 适配器就能跑通 core → storage → sync 全链路。
-- 桌面/移动只是换 `PlatformAdapter` 实现，接口在本地模式阶段就能定稿并被真实使用验证。
-- 反过来若先做移动，需要同时处理 SQLite 原生绑定、后台生命周期、系统推送，验证周期长且会掩盖内核问题。
+- One OPFS adapter proves the whole core → storage → sync chain.
+- Desktop/mobile only swap `PlatformAdapter`; the interface is finalized and validated by real use during the local-mode stage.
+- Starting on mobile instead means handling native SQLite bindings, background lifecycle and system push at once — a long cycle that hides core issues.
 
-### 3. 明确排在 MVP 之后
+### 3. Explicitly After the MVP
 
-| 项 | 阶段 | 为什么不进 MVP |
+| Item | Phase | Why not in MVP |
 | --- | --- | --- |
-| 可替换 UI（槽位注册表） | 后续 | 需要稳定的 core 契约；先有功能才有可替换的对象 |
-| 桌面 / 移动薄壳 | 后续 | 换 adapter 实现即可，不阻塞内核验证 |
-| Workers 版服务端 | 后续 | 协议已被 Node 版证明后，第二实现才有意义 |
-| 重复任务 / 提醒 / 附件 | 后续 | 增强功能，不影响"能不能用" |
+| Replaceable UI (slot registry) | Later | Needs stable core contracts; there must be features before something to replace |
+| Desktop / mobile shells | Later | Just swap adapter implementations; doesn't block core validation |
+| Workers version | Later | A second implementation only makes sense once the Node version is proven |
+| Recurring tasks / reminders / attachments | Later | Enhancements; don't affect "can it be used" |
 
-### 4. 明确不做
+### 4. Explicitly Not Done
 
-| 项 | 理由 |
+| Item | Reason |
 | --- | --- |
-| 共享清单 / 指派 | 需要成员与权限模型，与单用户自托管定位冲突 |
-| 多租户 SaaS | 见 §9.3；共享实例但无隔离比不做多租户更危险 |
-| 联邦 / 跨服务端账号互通 | 导入导出已覆盖迁移需求 |
-| E2EE | 服务端就是用户自己的机器，加密边界收益有限；托管化时再评估 |
-| 插件热加载 | 需要信任模型；编译期覆盖槽位够用 |
-| 含附件的备份 | 等附件真实被使用且有需求 |
+| Shared lists / assignment | Needs member and permission models, conflicting with single-user self-hosting |
+| Multi-tenant SaaS | See §9.3; a shared instance without isolation is more dangerous than none |
+| Federation / cross-server account portability | Import/export already covers migration |
+| E2EE | The server is the user's own machine; encryption margin is limited; revisit if hosted |
+| Hot-loaded UI plugins | Needs a trust model; compile-time slot overrides suffice |
+| Backup including attachments | Wait until attachments are actually used and requested |
 
-## 拒绝的方案
+## Rejected Options
 
-| 方案 | 拒绝理由 |
+| Option | Why rejected |
 | --- | --- |
-| 先做薄壳再补内核 | 会让 `PlatformAdapter` 接口在三个平台上同时定型，改一次要改三处 |
-| MVP 就包含可替换 UI | 槽位契约依赖稳定的 View 模型，提前做会反复返工 |
-| MVP 同时上两版服务端 | 第二实现的价值是"证明可替换"，前提是第一版已跑通 |
-| 把附件放进 MVP | 引入对象存储、配额、清理、备份四个新问题，与"先交付核心"冲突 |
+| Shells first, core later | Would finalize `PlatformAdapter` on three platforms at once; one change touches three places |
+| Replaceable UI in the MVP | Slot contracts depend on stable View models; doing it early causes repeated rework |
+| Both server versions in the MVP | The value of a second implementation is "proving replaceability", which presupposes the first works |
+| Attachments in the MVP | Adds object storage, quotas, cleanup and backup — four new problems, conflicting with "ship the core first" |
 
-## 后果
+## Consequences
 
-**收益**
+**Benefits**
 
-- 先有一个可真实使用的产品，后续每步都是增量增强。
-- `PlatformAdapter` 与 `packages/core` 的契约在只有 Web 消费者时定稿，比三端同时定型更稳。
-- 服务端只做单用户，砍掉租户隔离、计费配额、审计三大块工作量。
+- A genuinely usable product first; everything after is incremental.
+- `PlatformAdapter` and `packages/core` contracts are finalized with a single Web consumer — more stable than finalizing across three platforms.
+- Single-user server cuts tenant isolation, billing quotas and auditing — three big chunks of work.
 
-**代价**
+**Costs**
 
-- MVP 期间没有多端，只能靠导出/导入换设备——这必须在产品文案里说清。
-- 单用户自托管意味着用户要自己跑容器；不想运维的人只能用本地模式或 Workers 版。
-- `user_id` 字段保留但只有一个值，未来若转多租户需要补注册流程、配额与审计，属于独立设计。
+- No multi-device during the MVP: moving devices relies on export/import — must be said plainly in product copy.
+- Single-user self-hosting means users run their own container; those unwilling to operate use local-only or Workers.
+- `user_id` is kept but has only one value; converting to multi-tenant later needs sign-up flow, quotas and auditing — a separate design.
 
-**可逆性**
+**Reversibility**
 
-- 薄壳是纯增量，`packages/*` 不动。
-- 多租户化代价最高，但也不是推倒重来：`user_id` 已在表里，缺的是流程与隔离代码。
+- Thin shells are purely additive; `packages/*` untouched.
+- Multi-tenancy is the costliest change, but not a rewrite: `user_id` is already in tables; what's missing is flow and isolation code.

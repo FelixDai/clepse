@@ -1,69 +1,71 @@
-# ADR 0001：前端收敛为单一 React 应用 + 薄壳
+# ADR 0001: Single React App + Thin Shells
 
-- 状态：已采纳
-- 日期：2026-11-23
-- 取代：v0.1/v0.2 中 `apps/web` + `apps/desktop`(Tauri) + `apps/mobile`(Expo) 的三应用结构
+> **English** | [中文](0001-app-architecture.zh-CN.md)
 
-## 背景
+- Status: Accepted
+- Date: 2026-11-23
+- Supersedes: the three-app layout in v0.1/v0.2 (`apps/web` + `apps/desktop` (Tauri) + `apps/mobile` (Expo))
 
-原方案是三个前端应用：`apps/web`（React+Vite）、`apps/desktop`（Tauri）、`apps/mobile`（Expo）。
+## Context
 
-`packages/domain|storage|sync|ui` 已经是一份共用代码，所以"重复"其实集中在两处：
+The original design had three frontend apps: `apps/web` (React + Vite), `apps/desktop` (Tauri), `apps/mobile` (Expo).
 
-1. 三份路由/入口/构建配置（每份几百行）；
-2. 三套平台能力实现（通知、托盘、SQLite、安全存储）。
+`packages/domain|storage|sync|ui` were already shared code, so the "duplication" concentrated in two places:
 
-真正的痛点不是代码量，而是**三套构建、调试、发布链路**——每加一个功能要在三个地方验证。
+1. Three sets of routes/entry points/build config (a few hundred lines each);
+2. Three sets of platform capability implementations (notifications, tray, SQLite, secure storage).
 
-## 考虑过的方案
+The real pain is not line count but **three build/debug/release pipelines** — every feature must be verified in three places.
 
-| 方案 | 代码库数 | 移动体验 | 保住 TS 内核 | 否决/采纳理由 |
+## Options Considered
+
+| Option | Codebases | Mobile UX | Keeps the TS core | Why rejected / accepted |
 | --- | --- | --- | --- | --- |
-| **A. 单 React 应用 + Tauri 桌面 / Capacitor 移动** | 1 | 中（WebView） | ✅ | **采纳**：业务一份，壳是配置+适配层 |
-| B. Flutter 单代码库 | 1 | 好 | ❌ 需用 Dart 重写 sync | 否决：重写最贵的资产，且两套收敛测试会漂移 |
-| C. Expo 为主，Web 用 react-native-web | 1~2 | 好 | ✅ | 否决：Web 端要迁就 RN 布局模型，反而不省 |
-| D. Tauri v2 全平台（含 iOS/Android） | 1 | 中偏弱 | ✅ | 暂缓：移动端 APNs/FCM、后台任务需自补，生态较新 |
+| **A. One React app + Tauri desktop / Capacitor mobile** | 1 | Medium (WebView) | ✅ | **Accepted**: one business codebase; shells are config + adapters |
+| B. Flutter single codebase | 1 | Good | ❌ Would need to rewrite sync in Dart | Rejected: rewriting the most valuable asset, and two convergence suites would drift |
+| C. Expo-first, Web via react-native-web | 1~2 | Good | ✅ | Rejected: Web has to bend to RN layout, saving less than it costs |
+| D. Tauri v2 all platforms (incl. iOS/Android) | 1 | Medium-weak | ✅ | Deferred: mobile APNs/FCM and background tasks need DIY; ecosystem young |
 
-## 决策
+## Decision
 
-采用方案 A。
+Adopt option A.
 
 ```
-apps/app/          # 唯一前端应用：features / ui / platform
-shells/desktop/    # Tauri v2：配置 + 托盘/自启/更新（目标 < 500 行）
-shells/mobile/     # Capacitor：配置 + 原生插件清单（目标 < 500 行）
-packages/platform/ # PlatformAdapter 接口 + 三个实现
+apps/app/          # The only frontend app: features / ui / platform
+shells/desktop/    # Tauri v2: config + tray/autostart/updater (target < 500 LOC)
+shells/mobile/     # Capacitor: config + native plugin list (target < 500 LOC)
+packages/platform/ # PlatformAdapter interface + three implementations
 ```
 
-约束：
+Constraints:
 
-1. **业务代码禁止平台分支**。不允许 `if (isDesktop)`；一切差异走 `PlatformAdapter`。
-2. **新增平台 = 新增一个 adapter 实现文件**，业务代码零改动。
-3. 桌面端 SQLite 走 Rust 侧原生实现（性能与 OPFS 兼容性都更好），Web 走 OPFS-SQLite，移动走 Capacitor SQLite，**schema 与迁移脚本共用同一份**。
+1. **No platform branches in business code.** No `if (isDesktop)`; all differences go through `PlatformAdapter`.
+2. **Adding a platform = adding one adapter file**; zero business-code changes.
+3. Desktop SQLite uses the native implementation on the Rust side (better performance and OPFS compatibility), Web uses OPFS-SQLite, mobile uses Capacitor SQLite, **sharing one schema and migration set**.
 
-## 后果
+## Consequences
 
-**收益**
+**Benefits**
 
-- 构建/调试/发布链路从 3 条收敛到 1 条主流 + 2 个壳。
-- 同步内核、领域模型、一致性测试完全不动。
-- 安装包与内存从 Electron 量级降到 Tauri 量级。
+- Build/debug/release pipelines shrink from 3 to 1 main + 2 thin shells.
+- Sync core, domain model and conformance tests stay untouched.
+- Installer size and memory drop from Electron-class to Tauri-class.
 
-**代价**
+**Costs**
 
-- 移动端是 WebView：长列表滚动、手势、系统级集成（Widget/分享菜单）需要专项优化。
-- 需要维护三个 `PlatformAdapter` 实现（用同一份接口测试约束）。
+- Mobile is WebView: long-list scrolling, gestures and OS integrations (widgets, share sheet) need dedicated tuning.
+- Three `PlatformAdapter` implementations to maintain (constrained by one interface test suite).
 
-**可逆性**
+**Reversibility**
 
-若移动端体验成为瓶颈，可只把 `shells/mobile` 换成 Expo——`packages/*` 与设计 token 都还在，迁移面可控。这是刻意保留的退路。
+If mobile UX becomes a bottleneck, only `shells/mobile` could be swapped for Expo — `packages/*` and design tokens remain, so migration is contained. A deliberate escape hatch.
 
-## 验证
+## Validation
 
-正式开发前用 1 天做 spike，验证 5 项：
+Before real development, spend one day on a spike verifying 5 things:
 
-1. WebView2 内 WS 长连接，断网/切网后按 `cursor` 补齐；
-2. Rust 侧 SQLite：1 万条任务首屏查询 < 50ms；
-3. 托盘 + 系统通知 + 开机自启；
-4. 打包体积与冷启动时间；
-5. 干净 Windows（无 WebView2）安装一次，fixed-version 运行时兜底。
+1. WS long connection inside WebView2; catch up by `cursor` after network loss or switch;
+2. Rust-side SQLite: first-screen query over 10k tasks < 50 ms;
+3. Tray + system notification + autostart;
+4. Bundle size and cold start;
+5. Install once on a clean Windows machine (no WebView2) with the fixed-version runtime fallback.

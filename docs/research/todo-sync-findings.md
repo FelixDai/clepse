@@ -1,111 +1,113 @@
-# REA 调研记录：Microsoft To Do 同步语义
+# REA Research Log: Microsoft To Do Sync Semantics
 
-- 状态：**模板**（调研结论待填）
-- 关联：[设计文档](../todo-sync-design.md) §2、§4、§5
-- 调研工具：REA（github.com/morluto/rea）— `browser` / 进程抓包 / `analyze-javascript-application` / SQLite 检查
-- 合规：只分析我们有权检查的客户端副本，只提取行为与协议语义；不复制其代码与素材，不使用其商标，不绕过授权校验
+> **English** | [中文](todo-sync-findings.zh-CN.md)
 
-## 1. 调研目的
+- Status: **Template** (findings to be filled in)
+- Related: [Design doc](../design.md) §2, §4, §5
+- Tooling: REA (github.com/morluto/rea) — `browser` / process capture / `analyze-javascript-application` / SQLite inspection
+- Compliance: only inspect client copies we have the right to examine; extract only behaviour and protocol semantics; do not copy their code or assets, use their trademarks, or bypass licence checks
 
-在动手实现同步内核之前，先确认 Microsoft To Do 的真实同步语义，避免"拍脑袋设计一个自己觉得合理的模型"。每条结论都必须带证据与置信度；**没有证据的条目只能标为"推测"，不能当结论使用**。
+## 1. Purpose
 
-## 2. 记录格式
+Before implementing the sync core, confirm how Microsoft To Do really syncs, rather than "designing a model that just feels reasonable". Every conclusion must carry evidence and confidence; **an entry without evidence can only be marked "speculation", not used as a conclusion**.
 
-每条结论按以下格式填写：
+## 2. Recording Format
+
+Each conclusion follows this format:
 
 ```
-### QN. <问题>
-- 结论：一句话
-- 证据：<HAR 文件 + 时间戳/序号> 或 <反编译片段路径:行号> 或 <截图>
-- 置信度：高 / 中 / 低
-- 对我们的影响：采用 / 不采用 / 需要调整设计 §x.y
+### QN. <question>
+- Conclusion: one sentence
+- Evidence: <HAR file + timestamp/index> or <decompiled snippet path:line> or <screenshot>
+- Confidence: high / medium / low
+- Impact on us: adopt / don't adopt / adjust design §x.y
 ```
 
-证据文件放在 `fixtures/`（脱敏后），命名 `<日期>-<场景>.har`。原始抓包不进仓库。
+Evidence files go in `fixtures/` (desensitized), named `<date>-<scenario>.har`. Raw captures never enter the repo.
 
-## 3. 八个必答问题
+## 3. Eight Must-Answer Questions
 
-### Q1. 增量拉取的游标是什么
+### Q1. What is the incremental cursor
 
-- 需要确认：时间戳？全局序号？delta token / skiptoken？能否跨设备复用？
-- 结论：（待填）
-- 证据：（待填）
-- 置信度：（待填）
-- 对应设计：§5.2 我们采用每用户单调 `seq`；若 To Do 用时间戳，需要说明为什么我们不用（时钟偏斜）。
+- To confirm: timestamp? global sequence? delta token / skiptoken? reusable across devices?
+- Conclusion: (TBD)
+- Evidence: (TBD)
+- Confidence: (TBD)
+- Related design: §5.2 — we use per-user monotonic `seq`; if To Do uses timestamps, we must explain why we don't (clock skew).
 
-### Q2. push 的粒度与并发控制
+### Q2. Push granularity and concurrency control
 
-- 需要确认：整实体覆盖还是字段补丁？是否带客户端版本号做乐观并发？
-- 结论：（待填）
-- 证据：（待填）
-- 置信度：（待填）
-- 对应设计：§5.3 字段补丁 + 字段时钟。
+- To confirm: whole-entity overwrite or field patch? client version for optimistic concurrency?
+- Conclusion: (TBD)
+- Evidence: (TBD)
+- Confidence: (TBD)
+- Related design: §5.3 field patches + field clocks.
 
-### Q3. 并发改同一任务不同字段
+### Q3. Concurrent edits to different fields of one task
 
-- 需要确认：两边都保留（字段级合并）还是整条覆盖？
-- 结论：（待填）
-- 证据：（待填）
-- 置信度：（待填）
-- 对应设计：§5.4 冲突裁决矩阵。
+- To confirm: both kept (field-level merge) or whole-task overwrite?
+- Conclusion: (TBD)
+- Evidence: (TBD)
+- Confidence: (TBD)
+- Related design: §5.4 conflict resolution matrix.
 
-### Q4. 删除是硬删还是墓碑
+### Q4. Hard delete or tombstone
 
-- 需要确认：墓碑保留多久？离线设备回来后能否拿到墓碑？
-- 结论：（待填）
-- 证据：（待填）
-- 置信度：（待填）
-- 对应设计：§4.2 同事务批量墓碑、§5.1 `changes` 保留 30 天。
+- To confirm: how long are tombstones kept? can an offline device get them on return?
+- Conclusion: (TBD)
+- Evidence: (TBD)
+- Confidence: (TBD)
+- Related design: §4.2 same-transaction batch tombstones, §5.1 `changes` kept 30 days.
 
-### Q5. "我的一天"是否每天服务端重置
+### Q5. Is "My Day" reset server-side daily
 
-- 需要确认：服务端定时清理，还是客户端按本地日期过滤？
-- 结论：（待填）
-- 证据：（待填）
-- 置信度：（待填）
-- 对应设计：§7 我们选择客户端按设备时区过滤，服务端不做重置。
+- To confirm: server-side scheduled cleanup, or client-side local-date filtering?
+- Conclusion: (TBD)
+- Evidence: (TBD)
+- Confidence: (TBD)
+- Related design: §7 — we choose client-side filtering by device timezone; no server reset.
 
-### Q6. 重复任务完成状态存哪里
+### Q6. Where recurring-task completion state is stored
 
-- 需要确认：存在系列上还是单次实例上？跨设备如何一致？
-- 结论：（待填）
-- 证据：（待填）
-- 置信度：（待填）
-- 对应设计：§7 客户端按 `task.timezone` 展开，完成某次时写 `series_id + occurrence_date`。
+- To confirm: on the series or on the single occurrence? how is it consistent across devices?
+- Conclusion: (TBD)
+- Evidence: (TBD)
+- Confidence: (TBD)
+- Related design: §7 — client expands by `task.timezone`; completing an occurrence writes `series_id + occurrence_date`.
 
-### Q7. 提醒是服务端推送还是客户端本地调度
+### Q7. Server-pushed or locally scheduled reminders
 
-- 需要确认：多设备会不会重复弹通知？如何避免？
-- 结论：（待填）
-- 证据：（待填）
-- 置信度：（待填）
-- 对应设计：§7 客户端负责本机通知，服务端仅兜底且按最活跃设备去重。
+- To confirm: do multiple devices pop duplicate notifications? how is it avoided?
+- Conclusion: (TBD)
+- Evidence: (TBD)
+- Confidence: (TBD)
+- Related design: §7 — client handles local notifications; server only provides fallback, deduped to the most active device.
 
-### Q8. 首次登录的全量同步
+### Q8. First-login full sync
 
-- 需要确认：单页大小、分页方式、是否压缩？
-- 结论：（待填）
-- 证据：（待填）
-- 置信度：（待填）
-- 对应设计：§5.5 bootstrap 分页 + 压缩。
+- To confirm: page size, paging method, compression?
+- Conclusion: (TBD)
+- Evidence: (TBD)
+- Confidence: (TBD)
+- Related design: §5.5 bootstrap paging + compression.
 
-## 4. "采用 / 不采用"对照表
+## 4. "Adopt / Don't Adopt" Comparison
 
-| # | To Do 的做法（填） | 我们的选择（已定） | 差异理由 |
+| # | What To Do does (fill) | Our choice (decided) | Why different |
 | --- | --- | --- | --- |
-| 1 | （待填） | 每用户单调 `seq` | 无时钟偏斜、可裁剪后显式返回 `CURSOR_EXPIRED` |
-| 2 | （待填） | 字段补丁 + HLC | 两台设备并发改不同字段都能保留 |
-| 3 | （待填） | 字段级 LWW | 语义可解释，优于整条覆盖 |
-| 4 | （待填） | 墓碑 30 天 | 支持离线设备与"最近删除" |
-| 5 | （待填） | 客户端按本地日期过滤 | 避免服务端按谁的时区重置的问题 |
-| 6 | （待填） | 客户端展开 + `occurrence_date` | 跨时区一致 |
-| 7 | （待填） | 客户端本机通知为主 | 可靠且无需服务器 |
-| 8 | （待填） | 分页 + 压缩 | 大库首启可控 |
+| 1 | (TBD) | Per-user monotonic `seq` | No clock skew; trimming can explicitly return `CURSOR_EXPIRED` |
+| 2 | (TBD) | Field patches + HLC | Two devices editing different fields concurrently both survive |
+| 3 | (TBD) | Field-level LWW | Explainable; better than whole-entity overwrite |
+| 4 | (TBD) | 30-day tombstones | Supports offline devices and "Recently deleted" |
+| 5 | (TBD) | Client filters by local date | Avoids "whose timezone does the server reset in" |
+| 6 | (TBD) | Client expansion + `occurrence_date` | Consistent across time zones |
+| 7 | (TBD) | Client-first local notifications | Reliable, no server needed |
+| 8 | (TBD) | Paging + compression | Controlled first-launch on large stores |
 
-## 5. 调研完成后的动作
+## 5. Actions When Research Is Done
 
-- [ ] 更新本文件 §3 / §4 的"待填"项
-- [ ] 判断 §5.4 冲突裁决矩阵是否需要调整
-- [ ] 判断 §4.1 数据模型是否需要新增字段
-- [ ] 如涉及原则性变更：按 `docs/adr/README.md` 的流程新增 ADR
-- [ ] 脱敏后的样本放入 `fixtures/`
+- [ ] Fill the "TBD" items in §3 / §4 of this file
+- [ ] Decide whether §5.4 conflict matrix needs adjusting
+- [ ] Decide whether §4.1 data model needs new fields
+- [ ] For principle-level changes: add an ADR following `docs/adr/README.md`
+- [ ] Put desensitized samples into `fixtures/`

@@ -1,24 +1,26 @@
-# ADR 0002：前端可替换性 —— 组件注册表（取代无头运行时）
+# ADR 0002: Replaceable Frontend — Component Registry (Replaces Headless Runtime)
 
-- 状态：已采纳（取代 2026-11-23 早先的"无头模式"方案）
-- 日期：2026-11-23
+> **English** | [中文](0002-replaceable-ui.zh-CN.md)
 
-## 背景
+- Status: Accepted (supersedes the earlier "headless mode" design of 2026-11-23)
+- Date: 2026-11-23
 
-最初的设计给"用户自定义前端"提供了三档开放：协议直连 / 嵌入式 SDK / 无头运行时（`headless.html` + RPC）。
+## Context
 
-评审后明确了两件事：
+The first design offered "user-defined frontends" at three levels: direct protocol, embedded SDK, and headless runtime (`headless.html` + RPC).
 
-1. **无头不该出现在产品路径上。** 它是测试与 CI 的手段——把 UI 从等式里拿掉，直接验证内核。把它做成产品形态会带来端口监听、`origin` 校验、token 分发、默认开关等一串安全与运维负担，而这些负担换来的能力（"任意语言调 API"）在项目规模下用不上。
-2. **UI 可替换应该是第一等能力，且粒度要细。** 只给"换配色"不够；只给"整站重写"门槛太高。
+Review settled two things:
 
-所以拆成两个互不相干的机制：**组件注册表**负责可替换性，**`--headless` 构建**负责测试。
+1. **Headless must not sit on the product path.** It is a test/CI tool — remove the UI from the equation and verify the core directly. As a product form it brings port listening, `origin` checks, token distribution, default switches and a string of security and ops burdens, for a capability ("any language can call the API") that a project of this size doesn't need.
+2. **UI replaceability should be first-class and fine-grained.** "Swap colours" is not enough; "rewrite the whole site" is too high a bar.
 
-## 决策
+Thus two independent mechanisms: **component registry** for replaceability, **`--headless` build** for tests.
 
-### 1. 组件注册表（`packages/ui`）
+## Decision
 
-**全部页面**都有槽位——包括登录、设置、服务器配置、设备管理，没有"只能我们用"的区域。
+### 1. Component Registry (`packages/ui`)
+
+**Every screen** has slots — including login, settings, server configuration and device management. No "ours only" areas.
 
 ```ts
 createApp({
@@ -28,88 +30,88 @@ createApp({
 });
 ```
 
-普通槽位五条约束：
+Five constraints for ordinary slots:
 
-- **槽位 props 只给 View 模型与封装好的 `actions`**（`actions` 内部带 `opId`），不给 `db`、`rev`、`field_clocks`。
-- **`actions` 按槽位裁剪**：`TaskRow` 拿不到 `deleteAccount`、`revokeDevice`、`exportData`。
-- **props 用 zod 定义并版本化**（`uiContractVersion`）：加字段非破坏，删改才升版本。
-- **槽位可缺席**，缺失时回退默认实现，不允许白屏。
-- 默认与自定义 UI 走同一套 `packages/core`。
+- **Slot props only carry View models and wrapped `actions`** (`actions` wrap `opId`); never `db`, `rev` or `field_clocks`.
+- **`actions` are trimmed per slot**: `TaskRow` never gets `deleteAccount`, `revokeDevice` or `exportData`.
+- **Props are defined with zod and versioned** (`uiContractVersion`): adding fields is non-breaking; removals/changes bump the version.
+- **Slots may be absent**, falling back to default implementations; never a blank screen.
+- Default and custom UI share `packages/core`.
 
-### 1.1 特权槽位（登录 / 设置 / 服务器 / 设备）
+### 1.1 Privileged Slots (Login / Settings / Server / Devices)
 
-这四类页面必须可换外壳，否则"全部可替换"是空话；但它们直接接触凭证与账号控制权，是钓鱼与提权的天然入口。原则：**外壳可换，敏感面由内核持有**。
+These four screens must have replaceable shells, or "everything replaceable" is an empty promise; yet they touch credentials and account control — natural entry points for phishing and privilege escalation. Principle: **shell replaceable, sensitive surface held by the kernel**.
 
-| 槽位 | 能改 | 内核持有 |
+| Slot | What can change | Held by the kernel |
 | --- | --- | --- |
-| `Login` | 布局、品牌、文案、调 `actions.beginLogin()` | 凭证输入、验证码、token 写入 |
-| `Settings` | 分组、排版、开关样式 | 安全区（改密码/2FA/会话/删号）、服务器区 |
-| `ServerConfig` | 表单外观、字段排布、调 `actions.testConnection()` | URL 校验、token 存放、证书固定 |
-| `DeviceList` | 列表样式、排序 | 设备指纹、撤销调用 |
+| `Login` | Layout, branding, copy, calling `actions.beginLogin()` | Credential input, codes, token writing |
+| `Settings` | Grouping, layout, switch styling | Security section (password/2FA/sessions/delete), server section |
+| `ServerConfig` | Form look, field arrangement, calling `actions.testConnection()` | URL validation, token storage, cert pinning |
+| `DeviceList` | List style, ordering | Device fingerprints, revoke call |
 
-四条工程约束（**不是安全边界**，见本节末尾"明确的限制"）：
+Four engineering constraints (**not a security boundary**, see "Explicit limits" below):
 
-1. **凭证不以明文进入自定义组件**。`Login` 拿不到 `email/password`，只能调 `actions.beginLogin()`；内核随后渲染自己的凭据表单（独立 DOM 子树，`data-kernel-owned`），提交后自行换 token。**它能防住"把密码存进自己的 state"，但防不住 `document.querySelector` 读内核输入框。**
-2. **宿主区块不可移除**。`SecuritySection` / `ServerSection` 由 `createApp` 强制挂载；被卸载或隐藏则回退默认 Settings 并告警。
-3. **能力按槽位下发**。所有权级操作（导出全量、删除账号、撤销设备）不经过任何槽位。
-4. **来源提示**。特权槽位注入 `data-ui-origin="custom"`，凭据表单加一行不可移除说明。这是知情线索，不是技术防护。
+1. **Credentials never enter custom components in plaintext**. `Login` gets no `email/password`; it can only call `actions.beginLogin()`; the kernel then renders its own credential form (separate DOM subtree, `data-kernel-owned`) and exchanges the token itself. **It prevents "storing the password in your own state", not `document.querySelector` reading the kernel's inputs.**
+2. **Host blocks are irremovable**. `SecuritySection` / `ServerSection` are force-mounted by `createApp`; being unmounted or hidden triggers fallback to default Settings and a warning.
+3. **Capabilities are granted per slot**. Ownership operations (export all, delete account, revoke device) go through no slot.
+4. **Origin hint**. Privileged slots get `data-ui-origin="custom"`; the credential form carries an irremovable note. An informed hint, not technical protection.
 
-信任边界一句话：**自定义 UI 决定"看到什么、怎么排"，不决定"凭证去哪、账号被谁控制"。** 但这四条是工程约束而非安全边界——同上下文脚本仍可读 DOM 与存储，详见"明确的限制"。
+Trust boundary in one line: **custom UI decides "what you see and how it's arranged", not "where credentials go or who controls the account".** But these four are engineering constraints, not a security boundary — same-context scripts can still read DOM and storage; see "Explicit limits".
 
-### 2. 无头构建（`--headless`）
+### 2. Headless Build (`--headless`)
 
-- 显式 flag 才产出 `dist-headless/`，默认构建永远是完整 UI。
-- 产物**不含 React**、**不监听任何端口**，只是同一份内核在 Node 下运行。
-- 用途限定：收敛/契约测试、CI 性能基线、无 UI 冒烟、用用户数据快照复现同步问题。
+- Only an explicit flag produces `dist-headless/`; the default build is always the full UI.
+- The output contains **no React** and **listens on no port**; it's the same core running under Node.
+- Uses limited to: convergence/contract tests, CI perf baseline, UI-less smoke tests, replaying user snapshots to reproduce sync issues.
 
-## 拒绝的方案
+## Rejected Options
 
-| 方案 | 拒绝理由 |
+| Option | Why rejected |
 | --- | --- |
-| 无头运行时 + RPC 三绑定 | 安全面（端口/origin/token）与运维成本远大于收益；能力与"槽位覆盖"重叠 |
-| 只做主题变量 | 天花板太低，换布局/加字段就卡住 |
-| 让用户 fork 仓库改 UI | 升级时要反复 rebase，实际不可维护 |
-| 插件热加载自定义 UI | 需要信任模型（签名/沙箱/权限声明），v1 明确不做；编译期覆盖已能满足定制需求 |
+| Headless runtime + three RPC bindings | Security surface (port/origin/token) and ops cost far exceed benefit; capability overlaps slot overrides |
+| Theme variables only | Too low a ceiling; changing layout or adding fields hits a wall |
+| Let users fork the repo to change UI | Endless rebasing on upgrade; unmaintainable in practice |
+| Hot-loaded custom UI plugins | Needs a trust model (signing/sandbox/permission declarations); explicitly not in v1; compile-time overrides suffice |
 
-## 后果
+## Consequences
 
-**收益**
+**Benefits**
 
-- 整份 UI 都能换，且默认与自定义可混用——这是"都可替换"的实际含义。
-- 无头回到纯测试工具，没有新增攻击面，也不需要运行时开关。
-- 用户自定义 UI 是一个几十行的小项目，不是 fork。
+- The whole UI is replaceable, and default and custom components can be mixed — the real meaning of "everything replaceable".
+- Headless returns to being a pure test tool: no new attack surface, no runtime switch.
+- A custom UI is a small several-dozen-line project, not a fork.
 
-**代价**
+**Costs**
 
-- 槽位 props 一旦发布就是兼容性承诺，演进需要纪律。
-- 需要维护槽位契约的 schema 快照测试。
-- 特权槽位的"内核代管"需要额外的 DOM 标记与防篡改检查（宿主区块 + `data-kernel-owned` 子树）。
+- Slot props are a compatibility promise once published; evolution needs discipline.
+- Slot contract schema snapshot tests must be maintained.
+- The kernel-owned privileged slots need extra DOM markers and tamper checks (host blocks + `data-kernel-owned` subtree).
 
-**明确的限制（重要）**
+**Explicit Limits (Important)**
 
-四条工程约束是**降低误用风险**，不是安全边界。自定义 UI 与内核同上下文、同源、同文档，因此恶意代码可以：
+The four engineering constraints **reduce misuse risk**; they are not a security boundary. Custom UI and the kernel share the same context, origin and document, so malicious code can:
 
-- 用 `querySelector` 读到内核渲染的输入框内容（`data-kernel-owned` 只是标记）；
-- 直接读 OPFS/IndexedDB/SQLite；
-- hook `fetch` 拿到 `Authorization` 或改写请求；
-- 绕过或伪造卸载检测与 `data-ui-origin` 标记。
+- read inputs rendered by the kernel with `querySelector` (`data-kernel-owned` is only a marker);
+- read OPFS/IndexedDB/SQLite directly;
+- hook `fetch` to get the `Authorization` header or rewrite requests;
+- bypass or forge unmount detection and the `data-ui-origin` marker.
 
-**v1 的承诺边界**：
+**v1 promise boundary**:
 
-| 承诺 | 是否成立 |
+| Promise | Holds? |
 | --- | --- |
-| 业务逻辑（时钟/幂等/字段白名单/同步语义）不能被绕过 | ✅ |
-| 常见误用不会损坏数据或让账号失控 | ✅ |
-| 安装第三方 UI 时用户能看到风险提示 | ✅ |
-| 抵御主动恶意的自定义 UI | ❌ **不承诺** |
+| Business logic (clocks/idempotency/field allowlist/sync semantics) cannot be bypassed | ✅ |
+| Common misuse won't corrupt data or lose account control | ✅ |
+| Users see a risk notice when installing third-party UI | ✅ |
+| Defend against deliberately malicious custom UI | ❌ **Not promised** |
 
-所以 v1 的定位是"**安装者自担风险的深度定制**"，适合自己改自己的实例、团队内分发可信 UI；**不适合作第三方 UI 市场或插件生态的安全基础**。
+So v1 is positioned as "**deep customisation at the installer's own risk**" — fine for your own instance, fine for team-distributed trusted UI; **not suitable** as a security foundation for a third-party UI marketplace or plugin ecosystem.
 
-如果将来要做后者，必须切换到隔离模型（`<iframe sandbox>` + 独立 origin + `postMessage` 桥，或原生壳内的独立 WebView），届时槽位契约需要重新设计为异步/序列化形态——这等于回到被否决的 RPC 形态，但那是那个场景下的正确代价。v1 不预支这部分复杂度。
+To do the latter, switch to an isolation model (`<iframe sandbox>` + separate origin + `postMessage` bridge, or a separate WebView in native shells); then slot contracts must be redesigned as async/serialised — effectively the rejected RPC form, but the right cost for that scenario. v1 does not pre-pay that complexity.
 
-**不做的事**
+**Not done**
 
-- 不暴露数据库行、SQL、`rev`/`field_clocks`。
-- 不让凭证或所有权操作流经自定义组件（**降低误用风险，非安全隔离**）。
-- 不做"把自定义 UI 当插件热加载"（已定：v1 不做，见主文档 §13 决策记录第 19 条）。
-- 不提供签名、沙箱、权限声明——**没有就不假装有**。
+- No exposing DB rows, SQL, `rev`/`field_clocks`.
+- No credentials or ownership operations flowing through custom components (**reduces misuse risk, not security isolation**).
+- No hot-loading custom UI as plugins (decided: not in v1; see design doc §13 decision 19).
+- No signing, sandbox or permission declarations — **don't pretend to have what we don't**.

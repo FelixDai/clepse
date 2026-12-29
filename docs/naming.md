@@ -1,215 +1,217 @@
-# 命名
+# Naming
 
-| 项 | 值 |
+> **English** | [中文](naming.zh-CN.md)
+
+| Item | Value |
 | --- | --- |
-| 中文名 | **刻漏** |
-| 英文名 | **Clepse** |
-| 拼音别名 | **Kelou** |
-| npm 包 | `clepse` |
-| 仓库名 | `clepse` |
-| 命令行 | `clepse` |
+| Chinese name | **刻漏** (kè lòu) |
+| English name | **Clepse** |
+| Pinyin alias | **Kelou** |
+| npm package | `clepse` |
+| Repository | `clepse` |
+| CLI | `clepse` |
 
 ---
 
-## 一、中文名：刻漏
+## 1. Chinese Name: 刻漏
 
-### 1.1 是什么
+### 1.1 What It Is
 
-刻漏是中国古代的计时器。基本构造是一个盛水的容器（漏壶），底部开小孔让水匀速滴下，另一容器承接；承接器里立一支带刻度的箭，水面上升、箭随之浮起，读箭上的刻度即知时刻。也有以沙代水的变体（沙漏）。
+A *kelou* is an ancient Chinese timekeeper. A vessel of water (the "leak pot", 漏壶) has a small hole at the bottom through which water drips at a steady rate into a receiving vessel; in that vessel floats a graduated arrow, and the rising water lifts the arrow so you read the time off the scale. Sand was also used as a variant (the hourglass).
 
-"刻"指标度，"漏"指漏下。**两字合起来就是"用漏下来的量来读刻度"**——这是这个器物的工作原理，也是它名字的全部含义。
+"刻" means a marking or graduation; "漏" means to drip or leak. **Together they describe the device's working principle — read the graduation from what has leaked — which is the whole meaning of its name.**
 
-### 1.2 文献出处
+### 1.2 References
 
-| 出处 | 原文 | 说明 |
+| Source | Text | Note |
 | --- | --- | --- |
-| 《周礼·夏官·挈壶氏》 | "挈壶氏掌挈壶以令军井……凡军事，县壶以序聚𣝓；凡丧，县壶以代哭者，皆以水火守之，分以日夜。" | 最早的职官记载，周代已有专司漏刻之人 |
-| 《史记·司马穰苴列传》 | "穰苴先驰至军，立表下漏待贾。" | "立表下漏"即树日晷、设漏刻，是战国已用漏刻计时的直接证据 |
-| 《说文解字》 | "漏，以铜受水，刻节，昼夜百刻。" | 许慎的定义：铜器盛水、刻节计时、一昼夜百刻 |
-| 唐·李肇《唐国史补》 | 记漏刻制度与"挈壶"之职 | 唐代漏刻由太史局专管 |
-| 《新唐书·百官志》 | "漏刻博士……掌知漏刻，凡孔壶为漏，浮箭为刻。" | **"孔壶为漏，浮箭为刻"** 是八字典故，最精炼的构造说明 |
+| 《周礼·夏官·挈壶氏》 (*Rites of Zhou*, Office of the *Qiehu*) | "挈壶氏掌挈壶以令军井……凡军事，县壶以序聚𣝓；凡丧，县壶以代哭者，皆以水火守之，分以日夜。" | Earliest official record; by the Zhou there were already officers in charge of the water clock |
+| 《史记·司马穰苴列传》 (*Records of the Grand Historian*, Sima Rangju) | "穰苴先驰至军，立表下漏待贾。" | "Setting the gnomon and the drip" is direct evidence that water clocks timed troops by the Warring States period |
+| 《说文解字》 (*Shuowen Jiezi*) | "漏，以铜受水，刻节，昼夜百刻。" | Xu Shen's definition: a bronze vessel holds water, marked intervals, one hundred ke (units) per day and night |
+| 唐·李肇《唐国史补》 (Tang, Li Zhao) | Records the water-clock regulations and the *qiehu* office | Under the Tang the water clock was administered by the Directorate of Astronomy (太史局) |
+| 《新唐书·百官志》 (*New Book of Tang*, Offices) | "漏刻博士……掌知漏刻，凡孔壶为漏，浮箭为刻。" | **"孔壶为漏，浮箭为刻"** — eight characters that summarise the construction: a holed pot makes the drip; a floating arrow makes the scale |
 
-"孔壶为漏，浮箭为刻"——壶上有孔所以叫漏，箭上有刻度所以叫刻。这八个字几乎就是产品名的注脚。
+"孔壶为漏，浮箭为刻": the pot is holed, hence "leak"; the arrow is graduated, hence "mark". These eight characters are almost a footnote to the product name.
 
-### 1.3 为什么用这个名字
+### 1.3 Why This Name
 
-**理由一：字面结构贴合产品的技术形态。**
+**Reason 1: the structure matches the product's technical shape.**
 
-刻漏由两个部分构成：一个持续流动的源（漏），一个可读的状态（刻）。这个项目也是：一个持续变化的任务流（修改、完成、删除），一份随时可读的本地快照（SQLite）。**刻度即视图。**
+A *kelou* has two parts: a continuously flowing source (漏) and a readable state (刻). This project has the same: a continuously changing stream of tasks (edits, completions, deletions) and a local snapshot readable at any time (SQLite). **The graduation is the view.**
 
-**理由二：它精准描述了待办的焦虑来源。**
+**Reason 2: it pinpoints where todo anxiety actually comes from.**
 
-水一直在漏，不会因为你在做别的事而停下。待办的本质不是"事情多"，而是**时间在流走而你没能核对自己还剩多少**。刻漏这个意象天然承载这层焦虑，但它本身是安静的——它不催促，只是显示。
+The water keeps dripping whether or not you're doing something else. The essence of a todo list is not "too many things" but **time flowing away while you haven't checked how much is left**. The image carries that anxiety naturally, yet stays quiet — it doesn't nag, it only shows.
 
-**理由三：与 To Do 的语义方向相反。**
+**Reason 3: it points the opposite way from To Do.**
 
-`To Do` 是祈使句，对用户下命令：**你去做**。刻漏是名词，一个放在那里自己运转的器物：**时间在走，你自己看**。这个差别不是文字游戏——它决定了产品是"催办工具"还是"观察工具"。我们选后者。
+`To Do` is an imperative aimed at the user: **you go do**. 刻漏 is a noun, a device that runs by itself sitting there: **time is passing, look for yourself**. That isn't wordplay — it decides whether the product is a "nagging tool" or an "observing tool". We choose the latter.
 
-**理由四：符合项目的技术定位。**
+**Reason 4: it fits the technical positioning.**
 
-漏壶是**放在自己屋里的一件器物**，不需要联网，不需要向谁汇报。这与"默认纯本地、单用户自托管"的定位一致。云端待办应用更适合叫"中枢""协同"这类词；刻漏这种器物感的名字，只有本地优先的产品才配得上。
+A water clock is **an object kept in your own house**: no network, no reporting to anyone. That matches "local-only by default, single-user self-hosted". A cloud todo app would better be called "hub" or "collab"; a thing-like name like 刻漏 only belongs to a local-first product.
 
-### 1.4 用法
+### 1.4 Usage
 
-| 场景 | 写法 | 示例 |
+| Context | Form | Example |
 | --- | --- | --- |
-| 中文产品名 | 刻漏 | 「打开刻漏」 |
-| 中文提及（书面） | 刻漏 | 「用刻漏记一下」 |
-| 中文提及（口语/简称） | 刻漏（无简称） | 不说"漏"，歧义太大 |
-| 英文产品名 | Clepse | "Open Clepse" |
-| 拼音别名 | Kelou | 仓库镜像、社区标签、搜索兜底 |
-| 代码标识符 | `clepse` | `clepse-core`、`clepse-server` |
-| 命令行 | `clepse` | `clepse --version` |
+| Chinese product name | 刻漏 | 「打开刻漏」 ("Open Clepse") |
+| Chinese mention (written) | 刻漏 | 「用刻漏记一下」 ("note it in Clepse") |
+| Chinese mention (spoken/short) | 刻漏 (no abbreviation) | Don't shorten to "漏" — too ambiguous |
+| English product name | Clepse | "Open Clepse" |
+| Pinyin alias | Kelou | Repo mirror, community tag, search fallback |
+| Code identifier | `clepse` | `clepse-core`, `clepse-server` |
+| CLI | `clepse` | `clepse --version` |
 
-**不做的事**：
+**Don'ts**:
 
-- 不缩写为"漏"或"刻"（歧义、且丢了意象）
-- 不音译为"克莱普斯"作为正式名（只在需要读音说明时使用）
-- 不在中文界面里混用 Clepse（中文界面统一"刻漏"，英文界面统一"Clepse"）
+- Don't abbreviate to "漏" or "刻" (ambiguous, loses the image)
+- Don't transliterate "克莱普斯" as the official name (only for pronunciation notes)
+- Don't mix Clepse into Chinese UI (Chinese UI uses 刻漏 throughout; English UI uses Clepse throughout)
 
 ---
 
-## 二、英文名：Clepse
+## 2. English Name: Clepse
 
-### 2.1 词源
+### 2.1 Etymology
 
-`Clepse` 截取自 **clepsydra**（希腊语 κλεψύδρα），即"水钟"——刻漏的直译。
+`Clepse` is cut from **clepsydra** (Greek κλεψύδρα), "water clock" — the literal translation of 刻漏.
 
-拆开是：
+Broken down:
 
-| 部分 | 希腊语 | 含义 |
+| Part | Greek | Meaning |
 | --- | --- | --- |
-| 词根一 | κλέπτω (kleptō) | **偷** |
-| 词根二 | ὕδωρ (hydōr) | **水** |
-| 合成 | κλεψύδρα | **偷水的东西** |
+| Root 1 | κλέπτω (kleptō) | **to steal** |
+| Root 2 | ὕδωρ (hydōr) | **water** |
+| Compound | κλεψύδρα | **"water-stealer"** |
 
-所以 clepsydra 的字面意思不是"水钟"，而是"**偷水的器物**"——因为水一点一点被偷走，时间也就没了。
+So clepsydra literally means not "water clock" but "**the thing that steals water**" — because water is stolen bit by bit, and time with it.
 
-这个命名逻辑和中文"刻漏"不同源的思路正好互补：中文描述**构造**（孔壶、浮箭、刻度），希腊文描述**效果**（水被偷走）。两个名字从两端指向同一件事。
+This complements the Chinese name: Chinese describes the **construction** (holed pot, floating arrow, scale); Greek describes the **effect** (water being stolen). Two names pointing at the same thing from opposite ends.
 
-这个词进入拉丁语作 `clepsydra`，进入英语后长期作为"水钟"的书面语保留，也用于指代古代计时器整体。18 世纪英语里还与 `water clock`、`water glass` 并用。
+The word entered Latin as `clepsydra` and survived in English as the literary term for a water clock, also used for ancient timekeepers in general. In 18th-century English it appeared alongside `water clock` and `water glass`.
 
-### 2.2 为什么截成 Clepse
+### 2.2 Why Shorten to Clepse
 
-`clepsydra` 的问题是**拗口**：
+`clepsydra` is **awkward to say**:
 
-- 三个音节的重音在第二音节，中文使用者会读成"克莱普西德拉"（5 个音节）
-- 结尾 `-dra` 是罕见的辅音簇
-- 日常生活里没有任何词与它押韵，记忆没有挂钩点
+- Stress on the second of three syllables; Chinese speakers read it as "克莱普西德拉" (5 syllables)
+- The ending `-dra` is a rare consonant cluster
+- Nothing in daily life rhymes with it, so memory has no hook
 
-截成 `Clepse`（读 /klɛps/，克莱普斯）后：
+`Clepse` (pronounced /klɛps/, "克莱普斯") instead:
 
 | | Clepsydra | Clepse |
 | --- | --- | --- |
-| 音节（中文读法） | 5 | 2–3 |
-| 字母 | 9 | 6 |
-| 结尾 | -dra（罕见） | -pse（与 eclipse、apse 同族，有熟悉感） |
+| Syllables (Chinese reading) | 5 | 2–3 |
+| Letters | 9 | 6 |
+| Ending | -dra (rare) | -pse (same family as eclipse, apse — familiar) |
 
-`-pse` 结尾在英语里并不陌生（eclipse、apse、glimpse），读起来有既视感，这是它比 Clepsydra 好念的直接原因。
+The `-pse` ending isn't strange in English (eclipse, apse, glimpse), which gives it immediate familiarity and is the direct reason it's easier to say than Clepsydra.
 
-### 2.3 用法
+### 2.3 Usage
 
-| 场景 | 写法 | 说明 |
+| Context | Form | Note |
 | --- | --- | --- |
-| 正式名 | Clepse | 首字母大写，句中不斜体 |
-| 包名 / 命令 | `clepse` | 全小写 |
-| 复数 / 所有格 | 不说 "Clepses" | 产品名不作普通名词用 |
-| 形容词 | 避免 | 不说 "Clepse-style"，直接说 "like Clepse" |
+| Official name | Clepse | Capitalised; not italicised in prose |
+| Package / command | `clepse` | All lowercase |
+| Plural / possessive | Don't say "Clepses" | A product name isn't used as a common noun |
+| Adjective | Avoid | Not "Clepse-style"; just say "like Clepse" |
 
-**注意**：不要写成 `Clepse™` 或 `CLEPSE`（全大写）。全大写在小尺寸下辨识度差，且与缩写混淆。
+**Note**: don't write `Clepse™` or `CLEPSE` (all caps). All caps hurts legibility at small sizes and reads like an acronym.
 
 ---
 
-## 三、拼音别名：Kelou
+## 3. Pinyin Alias: Kelou
 
-保留 `kelou` 的用途很有限，但每一条都实际：
+Keeping `kelou` has narrow but practical uses:
 
-| 用途 | 说明 |
+| Use | Note |
 | --- | --- |
-| 搜索兜底 | 有人会把"刻漏"打成拼音去找，`kelou` 能命中 |
-| 仓库镜像 | 中文社区镜像可用 `kelou`，与主仓库 `clepse` 不冲突 |
-| 域名备选 | `kelou.dev`、`kelou.io` 空闲（`.app` 被占） |
-| 口头传播 | 向不熟悉英文的人介绍时，"刻漏，拼音 kelou" 比拼 Clepse 快 |
+| Search fallback | People type "刻漏" as pinyin; `kelou` finds it |
+| Repo mirror | Chinese-community mirrors can use `kelou`, no clash with the main `clepse` |
+| Domain fallback | `kelou.dev`, `kelou.io` are free (`.app` taken) |
+| Spoken introduction | For audiences unfamiliar with English, "刻漏, pinyin kelou" is quicker than spelling Clepse |
 
-**不用作产品显示名**：英文使用者读不出 `kelou` 的发音（会读成"凯洛"），且它在 GitHub 上已有 12 个同名仓库（其中 2 个与中文"刻漏"相关的小项目），辨识度不足。
+**Not used as the product display name**: English speakers can't pronounce `kelou` (they read "KAY-loh"), and GitHub already has 12 repositories named that (2 related to the Chinese 刻漏) — insufficient distinctiveness.
 
 ---
 
-## 四、命名查证结果
+## 4. Naming Check Results
 
-所有候选均实测 npm、PyPI、GitHub 用户/仓库、`.app` / `.dev` / `.io` 域名。
+All candidates were checked against npm, PyPI, GitHub users/repos, and `.app` / `.dev` / `.io` domains.
 
-| 候选 | 读音 | 字母 | npm | PyPI | .app / .dev / .io | GitHub 仓库搜索 | 结论 |
+| Candidate | Reading | Letters | npm | PyPI | .app / .dev / .io | GitHub repo search | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Clepse** | 克莱普斯 | 6 | FREE | FREE | **全 FREE** | **0** | **采用** |
-| **Kelou** | 刻漏 | 5 | FREE | FREE | .app 被占，其余 FREE | 12 | **作为别名保留** |
-| Clepsa | 克莱普萨 | 6 | FREE | FREE | .app 被占 | 0 | 备选，未采用 |
-| Clepsydra | 克莱普西德拉 | 9 | 被占 | FREE | 被占 | 61 | 弃用（拗口） |
-| Horal | 霍拉尔 | 5 | FREE | FREE | 全 FREE | 120（均为 horaly） | 好读但语义偏"计时工具" |
-| Horologium | 霍洛洛吉乌姆 | 10 | FREE | FREE | 全 FREE | 74 | 过于学究 |
+| **Clepse** | 克莱普斯 | 6 | FREE | FREE | **all FREE** | **0** | **Adopted** |
+| **Kelou** | 刻漏 | 5 | FREE | FREE | .app taken, rest FREE | 12 | **Kept as alias** |
+| Clepsa | 克莱普萨 | 6 | FREE | FREE | .app taken | 0 | Backup, not adopted |
+| Clepsydra | 克莱普西德拉 | 9 | taken | FREE | taken | 61 | Dropped (awkward) |
+| Horal | 霍拉尔 | 5 | FREE | FREE | all FREE | 120 (all "horaly") | Easy to say but means "of the hour" |
+| Horologium | 霍洛洛吉乌姆 | 10 | FREE | FREE | all FREE | 74 | Too bookish |
 
-`clepse` 是唯一四项全干净（包名、域名、仓库、用户）的候选。
+`clepse` is the only candidate clean on all four (package, domain, repo, user).
 
-### 4.1 已知碰撞
+### 4.1 Known Collisions
 
-| 名字 | 碰撞 | 影响 |
+| Name | Collision | Impact |
 | --- | --- | --- |
-| `kelou` | GitHub 12 个仓库，其中 `akira-cn/kelou-wy`(3★)、`AAndy-bo/kelou`(1★) 与中文"刻漏"相关 | 别名场景可接受 |
-| `clepsydra` | npm `clepsydra`（2018，2 个版本，无仓库地址）；GitHub `marcosviniciusdev3/clepsydra`（Go，"Almost a todo list"，0★，2025-01） | 已弃用该拼写，不影响 |
-| `clepsa` | GitHub `dlchet/clepsammia`（TypeScript，0★） | 未采用 |
+| `kelou` | 12 GitHub repos, incl. `akira-cn/kelou-wy` (3★), `AAndy-bo/kelou` (1★), related to 刻漏 | Acceptable for an alias |
+| `clepsydra` | npm `clepsydra` (2018, 2 versions, no repo URL); GitHub `marcosviniciusdev3/clepsydra` (Go, "Almost a todo list", 0★, 2025-01) | Spelling dropped, no impact |
+| `clepsa` | GitHub `dlchet/clepsammia` (TypeScript, 0★) | Not adopted |
 
-### 4.2 尚未查证（需落地前确认）
+### 4.2 Not Yet Verified (confirm before launch)
 
-1. **商标**：CNIPA（中国）、USPTO（美国）第 9 类（软件）、第 42 类（SaaS）
-   - `刻漏` 是古器物名，商标注册概率中等，但第 9 类需实查
-   - `Clepse` 是自造词，注册空间较大
-2. **中文搜索**：微信、小红书、App Store 搜"刻漏"，确认无同品类产品
-3. **应用商店占用**：App Store / Google Play 是否有同名应用
+1. **Trademark**: CNIPA (China), USPTO (US) classes 9 (software) and 42 (SaaS)
+   - `刻漏` is an old artefact name; moderate registration likelihood, class 9 needs a real search
+   - `Clepse` is a coined word with more room to register
+2. **Chinese search**: WeChat, Xiaohongshu, App Store for "刻漏" — confirm no product in the same category
+3. **App store availability**: whether App Store / Google Play has an app of the same name
 
 ---
 
-## 五、内置清单命名
+## 5. Built-in List Names
 
-按 Microsoft To Do 的既有惯例取英文，不做文艺转译。
+English names follow Microsoft To Do convention; no literary translations.
 
-| 中文 | 英文 | 标识符 | 说明 |
+| Chinese | English | Identifier | Note |
 | --- | --- | --- | --- |
-| 守拙 | **Tasks** | `tasks` | 默认清单，与 To Do 的默认清单同名 |
-| 拾遗 | **Reminders** | `reminders` | 收纳带提醒的任务 |
-| 朝夕 | **My Day** | `my-day` / `myDay` | 智能清单，含义同 To Do |
-| 一隅 | **Private** | `private` | 私密清单，需再次验证才能查看 |
+| 守拙 | **Tasks** | `tasks` | Default list, same name as To Do's default |
+| 拾遗 | **Reminders** | `reminders` | Holds tasks with reminders |
+| 朝夕 | **My Day** | `my-day` / `myDay` | Smart list, same meaning as To Do |
+| 一隅 | **Private** | `private` | Private list, requires re-verification |
 
-### 5.1 典故与取舍
+### 5.1 Allusions and Trade-offs
 
-| 中文 | 典故 | 为什么这样取 |
+| Chinese | Allusion | Why chosen |
 | --- | --- | --- |
-| **守拙** | 陶渊明《归园田居》："开荒南野际，**守拙**归园田。" | 守拙即守住本分、不逞机巧。默认清单不该有性格，它的职责是"什么都能往里放"——用最朴素的姿态接住一切。英文取 `Tasks` 而非直译 `Hold Fast`，因为默认清单的名字不该有情绪。 |
-| **拾遗** | 唐代谏官"左右拾遗"，职掌"供奉讽谏、**补阙拾遗**"。 | 拾遗的本义是**补上别人漏掉的**，这正是提醒的功能。没有直译为 `Gleaner`（太生僻），按语义取 `Reminders`。不用 `Flagged`，因为那是 To Do 的"已标记"，语义不同。 |
-| **朝夕** | 《周易·乾》："君子终日乾乾，**夕**惕若厉。"；成语"只争朝夕"。 | "朝"是早上的计划，"夕"是晚上的回看。英文取 `My Day` 而非 `Morning & Evening`，因为它是智能清单，要与 To Do 的同名功能对齐。 |
-| **一隅** | 《史记·秦始皇本纪》："**偏安一隅**"；诸葛亮《出师表》："**苟全性命于乱世，不求闻达于诸侯**"的退守意味。 | 一隅即"一个角落"。强调不外流、不共享、只属于自己，与本地优先的定位一致。英文取 `Private` 而非 `Corner`，因为用户需要立刻理解"这是私密的"，而不是"这是个角落"。 |
+| **守拙** | Tao Yuanming, *Returning to the Countryside*: "开荒南野际，**守拙**归园田" ("Clearing land at the southern wilds, I return to the fields, holding to my plainness") | Keeping to one's own simplicity, not showing off cleverness. The default list should have no personality — it should accept anything; the plainest stance holds everything. English `Tasks` rather than a literal `Hold Fast`, because a default list's name shouldn't carry emotion. |
+| **拾遗** | Tang-dynasty remonstrance officer "左右拾遗", whose duty was "供奉讽谏、**补阙拾遗**" (to offer counsel and pick up what the throne had overlooked) | 拾遗 literally means **picking up what others missed** — exactly what a reminder does. Not literal `Gleaner` (too obscure); by meaning, `Reminders`. Not `Flagged`, which is To Do's "flagged" with a different meaning. |
+| **朝夕** | *I Ching*, Qian: "君子终日乾乾，**夕**惕若厉" ("The noble one is diligent all day; at night still watchful"); idiom "只争朝夕" (seize every moment) | Morning is the plan for the day; evening is looking back. English `My Day` rather than `Morning & Evening`, because it is a smart list aligned with To Do's namesake feature. |
+| **一隅** | *Records of the Grand Historian*, Annals of Qin: "**偏安一隅**" (content to hold one corner); Zhuge Liang's *Memorial on Going to War*: "苟全性命于乱世，不求闻达于诸侯" (the spirit of withdrawal) | 一隅 is "a corner". Emphasises keeping things private, unshared, only yours — matching local-first. English `Private` rather than `Corner`, because users need to instantly understand "this is private", not "this is a corner". |
 
-### 5.2 与 To Do 的差异说明
+### 5.2 Differences from To Do
 
-To Do 的默认清单是 `Tasks`，"我的一天"是 `My Day`，两者沿用。但 To Do 的 `Flagged`（星标）与 `Planned`（计划）我们**没有**对应清单——星标是任务的属性（`importance` 字段），不单独成清单。`Reminders` 与 `Private` 是本项目新增。
+To Do's default list is `Tasks` and its "My Day" is `My Day`; both are kept. But To Do's `Flagged` (star) and `Planned` (with a due date) have **no** counterpart list here — starring is a task attribute (`importance` field), not a list. `Reminders` and `Private` are new in this project.
 
-这个取舍的理由：To Do 的智能清单是"同一批任务的多个视角"，我们的定位更接近"四个不同性质的空间"——一个是默认落点、一个装提醒、一个是今日视图、一个是私密区。**视角可以无限增，空间必须有限**，否则用户会不知道该往哪里放。
+Why: To Do's smart lists are "several views of the same set of tasks"; our positioning is closer to "four spaces of different natures" — a default landing place, a reminder pile, a today view, a private zone. **Views can multiply indefinitely; spaces must be few**, or users won't know where to put things.
 
 ---
 
-## 六、命名规则
+## 6. Naming Rules
 
-| 规则 | 内容 |
+| Rule | Content |
 | --- | --- |
-| 代码标识符 | 一律英文（`tasks` / `reminders` / `my-day` / `private`） |
-| 界面文案 | 按语言切换，中文用四个中文名，英文用四个英文名，**不做音译** |
-| 变量命名 | `My Day` 写作 `myDay`（代码）/ `my-day`（配置与文件名） |
-| 数据库字段 | 沿用 `my_day_date`（见设计文档 §4.1） |
-| 内置清单 | 四个都不可删除；可改名（`Private` 除外，锁定状态见 v1 设计） |
+| Code identifiers | Always English (`tasks` / `reminders` / `my-day` / `private`) |
+| UI copy | Switches by locale: four Chinese names in Chinese UI, four English names in English UI, **no transliteration** |
+| Variable naming | `My Day` is `myDay` (code) / `my-day` (config & filenames) |
+| DB field | Stays `my_day_date` (see design doc §4.1) |
+| Built-in lists | None of the four can be deleted; renameable (except `Private`, locked state in v1 design) |
 
 ---
 
-## 七、待定
+## 7. Open Items
 
-1. npm 包 `clepse` 是否注册 scope（`@clepse/*`）以便分包发布
-2. 四个清单的英文名是否支持本地化覆盖（自定义 UI 场景下用户可能想改语言）
-3. 商标与应用商店占用情况（见 §4.2）
+1. Whether npm `clepse` should register a scope (`@clepse/*`) for split package publishing
+2. Whether the four lists' English names should allow localised overrides (custom UI users may want another language)
+3. Trademark and app store availability (see §4.2)

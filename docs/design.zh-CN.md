@@ -1,7 +1,10 @@
 # 刻漏 / Clepse — 本地优先的清单应用技术方案
 
+> **中文** | [English](design.md)
+
+
 > 版本 v1.8（里程碑本地化 + 文档补齐） · 2026-12-29
-> 项目名：**刻漏 / Clepse**（详见 [naming.md](naming.md)；`kelou` 作为拼音别名保留）
+> 项目名：**刻漏 / Clepse**（详见 [naming.zh-CN.md](naming.zh-CN.md)；`kelou` 作为拼音别名保留）
 > 技术路线：**本地优先且默认纯本地**（local-only）+ 可选在线同步 + 自建无头后端 + 增量同步 + **可配置传输层（默认 WebSocket 双工，HTTP 降级）** + **单 React 应用（Web/桌面/移动薄壳）**
 >
 > v0.2 变更：同步协议拆成"逻辑层 / 传输层"两层，传输协议与服务器地址均可由用户配置；默认改为可靠有序的双工长连接（§6）。
@@ -18,7 +21,7 @@
 > v1.3：项目命名确定为**刻漏 / Clepse**（拼音别名 `kelou`）；四个内置清单定名：守拙/Tasks、拾遗/Reminders、朝夕/My Day、一隅/Private（§1.1、naming.md）。
 > v1.4：英文名由 Clepsydra 改为 **Clepse**（拗口），`kelou` 作为拼音别名保留。
 > v1.5：命名文档补齐词源/典故/用法（`naming.md`）；新增「补充规划」，列出 24 项尚未展开的事项并标注是否阻塞 MVP。
-> v1.6：补入两个本地模式薄弱点（Web 端提醒依赖页面存活、离线启动依赖 PWA）；新增仓库根 `README.md`。
+> v1.6：补入两个本地模式薄弱点（Web 端提醒依赖页面存活、离线启动依赖 PWA）；新增仓库根 `README.zh-CN.md`。
 > v1.7：把契约级事项（虚拟滚动 / 键盘快捷键 / 错误文案映射）纳入 MVP 交付物；标记 README 已完成。
 > v1.8：**里程碑与进度不进入 Git**（移至本地跟踪文件）；移除原 §12 并重编号后续章节；补全协议规范与调研记录模板。
 > 使用 REA（github.com/morluto/rea）做行为/协议层调研，**不复制其代码、资源与品牌**
@@ -35,7 +38,7 @@
 
 范围原则：**先交付 MVP，再做增强**。MVP 的目标是"一个人在自己的机器上完整可用"——纯本地可写、可导出、可选连一个自建单用户服务端。
 
-**四个内置清单**（详见 [naming.md](naming.md)）：
+**四个内置清单**（详见 [naming.zh-CN.md](naming.zh-CN.md)）：
 
 | 中文 | 英文 | 定位 |
 | --- | --- | --- |
@@ -124,7 +127,7 @@ REA 的价值在于：**在我们动手设计协议之前，先把 To Do 的真�
 
 ### 2.3 产出物
 
-- `docs/research/todo-sync-findings.md`：每条结论 → 证据（抓包片段/反编译片段路径）→ 置信度。**（模板已建，调研结论待补）**
+- `docs/research/todo-sync-findings.zh-CN.md`：每条结论 → 证据（抓包片段/反编译片段路径）→ 置信度。**（模板已建，调研结论待补）**
 - `fixtures/*.har`：脱敏后的请求样本，作为我们协议设计的对照物。
 - 一份"我们采用 / 不采用"的对照表（本文 §4、§5 的设计依据）。
 
@@ -226,8 +229,8 @@ repo/
    ├─ adr/              # 架构决策记录（0001~0005 + 索引）
    ├─ protocol/         # ws-v1 规范 + 帧 JSON Schema（已写）
    ├─ research/         # REA 调研记录（模板已建）
-   ├─ naming.md         # 命名：刻漏 / Clepse（别名 kelou）+ 四个内置清单
-   └─ todo-sync-design.md
+   ├─ naming.zh-CN.md   # 命名：刻漏 / Clepse（别名 kelou）+ 四个内置清单
+   └─ design.zh-CN.md
 ```
 
 ### 3.3 前端可替换：组件注册表
@@ -1131,7 +1134,7 @@ apps/server/src
 
 ### 6.9 把协议当规范发布（这才是"自定义服务器端"）
 
-- `docs/protocol/ws-v1.md`：规范性描述（MUST/SHOULD），每个帧的 JSON Schema。**（v1 规范已编写）**
+- `docs/protocol/ws-v1.zh-CN.md`：规范性描述（MUST/SHOULD），每个帧的 JSON Schema。**（v1 规范已编写）**
 - `packages/sync-conformance`：一致性测试套件，拉起"假服务端 + 假客户端"，覆盖 30+ 用例（乱序、丢帧、重复、半开、超窗、版本不匹配）。
 - 自建门槛：实现 4 个 HTTP 端点 + 6 类必需帧（`HELLO`/`WELCOME`/`PUSH`/`PUSH_ACK`/`CHANGE`/`ACK`，其余可选），跑通套件即可被客户端接受。
 - 参考实现 `apps/server` 同时提供 `docker run` 单容器与 SQLite 单文件模式。
@@ -1448,10 +1451,10 @@ wrangler deploy
 
 | # | 文件 | 状态 |
 | --- | --- | --- |
-| 19 | `docs/protocol/ws-v1.md` | **已完成**。含帧格式、全部消息、语义映射、JSON Schema 与一致性要求 |
-| 20 | `docs/research/todo-sync-findings.md` | **模板已建**。含 8 个问题框架、证据字段与对照表；调研结论待补 |
+| 19 | `docs/protocol/ws-v1.zh-CN.md` | **已完成**。含帧格式、全部消息、语义映射、JSON Schema 与一致性要求 |
+| 20 | `docs/research/todo-sync-findings.zh-CN.md` | **模板已建**。含 8 个问题框架、证据字段与对照表；调研结论待补 |
 | 21 | `docs/adr/` | 已有 5 份；后续重大决策继续按编号追加 |
-| 22 | `README.md`（仓库根） | **已完成**（v1.6 补）。包含一句话简介、三种运行方式、目录结构、开发命令；截图占位尚未加 |
+| 22 | `README.zh-CN.md`（仓库根） | **已完成**（v1.6 补）。包含一句话简介、三种运行方式、目录结构、开发命令；截图占位尚未加 |
 
 ### 14.5 本地模式的两个薄弱点（评审补充）
 

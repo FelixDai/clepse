@@ -1,77 +1,79 @@
-# ADR 0003：默认纯本地，在线同步可选
+# ADR 0003: Local-Only by Default, Online Sync Optional
 
-- 状态：已采纳
-- 日期：2026-11-23
+> **English** | [中文](0003-local-first-default.zh-CN.md)
 
-## 背景
+- Status: Accepted
+- Date: 2026-11-23
 
-原方案把"多端同步"当成了产品的既有前提：客户端启动即连服务端，本地库被描述成"同步的缓存"。这在实现上没错，但在产品上做了一个未经确认的假设——**每个用户都愿意注册账号、运行或租用一个服务器**。
+## Context
 
-对清单类应用，这个假设通常不成立：
+The earlier design treated "multi-device sync" as a given premise: the client connected to a server at startup, and the local DB was described as a "sync cache". That's fine in implementation, but product-wise it made an unconfirmed assumption — **every user is willing to register an account and run or rent a server**.
 
-- 大量用户只在一个设备上用，多端是"以后也许"。
-- 自托管服务器对非技术用户是门槛；对技术用户也要额外维护。
-- 一旦默认联网，"离线可用"就从能力退化成降级路径，测试重点也会偏向同步而忽略本地。
+For a task list app that assumption usually doesn't hold:
 
-因此决策是：**默认纯本地，在线同步是可选增强。**
+- Many users work on a single device; multi-device is a "maybe someday".
+- Self-hosting is a barrier for non-technical users, and extra maintenance for technical ones.
+- Once online is the default, "works offline" degrades from a capability to a fallback path, and testing focuses on sync at the expense of local.
 
-## 决策
+So the decision: **local-only by default; online sync is an optional enhancement.**
 
-| | 本地模式（默认） | 在线模式（可选） |
+## Decision
+
+| | Local mode (default) | Online mode (opt-in) |
 | --- | --- | --- |
-| 数据 | 仅本机 SQLite | 本机 + 服务器 |
-| 账号 | 无 | 有 |
-| 网络 | 零请求 | WS + HTTP 降级 |
-| 多端 | ❌ | ✅ |
+| Data | Local SQLite only | Local + server |
+| Account | None | Yes |
+| Network | Zero requests | WS + HTTP fallback |
+| Multi-device | ❌ | ✅ |
 
-### 关键点 1：本地模式也生成 HLC 与 `opId`
+### Point 1: Local Mode Also Generates HLC and `opId`
 
-看似可以"本地不记时钟，开同步时再补"，但那会丢掉因果信息：两台设备各自离线很久后首次同步，所有字段都没有时钟，只能退化成按上传时间覆盖，用户会丢一半编辑。
+It seems one could "not record clocks locally, fill them in when sync is enabled", but that drops causal information: two devices offline for a long time before first sync have clocks on no field, so it degrades to "upload time wins" and the user loses half their edits.
 
-所以两种模式写入路径完全相同：都生成 `fieldClocks` 与 `opId`。成本约每字段 40 字节 + 一次 `crypto` 调用；收益是"开启同步"变成纯增量上传，无需数据重构。
+So both modes write identically: both generate `fieldClocks` and `opId`. Cost: ~40 bytes per field + one `crypto` call; benefit: "enable sync" becomes a pure incremental upload with no data restructuring.
 
-### 关键点 2：`packages/core` 不依赖 `packages/sync`
+### Point 2: `packages/core` Does Not Depend on `packages/sync`
 
 ```
-本地:  UI → core → storage
-在线:  UI → core → storage
-                        ↕（仅在线挂载）
+Local:  UI → core → storage
+Online: UI → core → storage
+                        ↕ (mounted in online mode only)
                       sync → transport → server
 ```
 
-`core` 只写本地库（含时钟与 outbox），从不调 transport。`sync` 是可挂载/卸载的旁路组件。因此"是否在线"是运行时开关，不是构建变体，也不产生两份代码路径。
+`core` writes only the local DB (with clocks and outbox), never calls transport. `sync` is a mountable/unmountable sidecar. So "online or not" is a runtime switch, not a build variant, and produces no duplicate code paths.
 
-### 关键点 3：模式切换要可逆，且必须先推后拉
+### Point 3: Mode Switching Must Be Reversible, and Push Before Pull
 
-- 本地 → 在线：配置服务器 → 登录 → **先上传本地 outbox 与实体，再拉远端变更**。本地一条不丢。
-- 在线 → 本地：卸载 transport，保留本地库；明确提示"其他设备的改动将不再到达"。
-- 在线 → 换服务器：视为导出+导入，不做跨服务端合并，并明确警告。
+- Local → online: configure server → log in → **upload local outbox and entities first, then pull remote changes**. Nothing local lost.
+- Online → local: unmount transport, keep the local DB; clearly warn "changes from other devices will no longer arrive".
+- Online → switch server: treat as export + import; no cross-server merge, with a clear warning.
 
-## 拒绝的方案
+## Rejected Options
 
-| 方案 | 拒绝理由 |
+| Option | Why rejected |
 | --- | --- |
-| 在线为默认，本地为降级 | 违背"打开就能用"；把注册/部署变成前置条件 |
-| 两套构建产物（local / online） | 双份代码路径必然漂移；用运行时挂载就能解决 |
-| 本地模式不记时钟 | 首次开启同步时丢因果信息，见关键点 1 |
-| 本地模式静默同步到官方云 | 未经同意的数据外流；与"默认零网络"矛盾 |
+| Online by default, local as fallback | Contradicts "open and use"; makes registration/deployment a prerequisite |
+| Two build outputs (local / online) | Duplicate code paths will drift; runtime mounting solves it |
+| Local mode records no clocks | Loses causal info on first sync, see Point 1 |
+| Local mode silently syncs to an official cloud | Unconsented data egress; contradicts "zero network by default" |
 
-## 后果
+## Consequences
 
-**收益**
+**Benefits**
 
-- 首次体验零门槛：不需要服务器、不需要账号、不发请求。
-- 交付性质变化：本地模式完成即可交付可用产品，后续都是增强。
-- 同步相关的复杂度只在开启后引入，本地用户不受影响。
+- Zero-friction first experience: no server, no account, no requests.
+- The nature of delivery changes: once local mode is done, a usable product can ship; everything after is enhancement.
+- Sync complexity appears only after opt-in; local users are unaffected.
 
-**代价**
+**Costs**
 
-- **本地数据可能丢失**：浏览器清站点数据、隐私模式、空间回收都会丢。必须提供导出/导入与首用提示，并在文案里明说"无云端找回"。
-- 无多端（这是模式定义，不是缺陷）。
-- 每次写入都要生成时钟，本地模式下这部分开销"用不上但必须付"。
+- **Local data can be lost**: clearing site data, private mode, space reclamation. Must provide export/import and first-use warning, and plainly say "no cloud recovery".
+- No multi-device (a definition of the mode, not a defect).
+- Every write generates clocks; in local mode that cost is "paid but unused".
 
-**不做的事**
+**Not done**
 
-- 不做"默认连官方云"。
-- 不做两种模式间的隐式数据迁移。
-- 不做本地模式下的后台同步（没有服务器可同步）。
+- No "connects to an official cloud by default".
+- No implicit data migration between modes.
+- No background sync in local mode (no server to sync with).

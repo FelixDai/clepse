@@ -1,57 +1,59 @@
-# 决策记录索引
+# Architecture Decision Records
 
-| 编号 | 标题 | 状态 | 影响章节 |
+> **English** | [中文](README.zh-CN.md)
+
+| No. | Title | Status | Affects |
 | --- | --- | --- | --- |
-| [0001](0001-app-architecture.md) | 前端收敛为单一 React 应用 + 薄壳 | 已采纳 | §3.2、§3.3 |
-| [0002](0002-replaceable-ui.md) | 前端可替换性 —— 组件注册表（取代无头运行时） | 已采纳 | §3.3、§3.4 |
-| [0003](0003-local-first-default.md) | 默认纯本地，在线同步可选 | 已采纳 | §3.5 |
-| [0004](0004-cloudflare-workers-server.md) | 以 Cloudflare Workers 作为示例服务端 | 已采纳 | §9.2 |
-| [0005](0005-mvp-scope.md) | MVP 范围与交付顺序（Web 先行、单用户自托管） | 已采纳 | §1.1、§9.3 |
+| [0001](0001-app-architecture.md) | Single React app + thin shells | Accepted | §3.2, §3.3 |
+| [0002](0002-replaceable-ui.md) | Replaceable UI — component registry (replaces headless runtime) | Accepted | §3.3, §3.4 |
+| [0003](0003-local-first-default.md) | Local-first by default, online sync optional | Accepted | §3.5 |
+| [0004](0004-cloudflare-workers-server.md) | Cloudflare Workers as the example server | Accepted | §9.2 |
+| [0005](0005-mvp-scope.md) | MVP scope and delivery order | Accepted | §1.1, §9.3 |
 
-命名见 [../naming.md](../naming.md)：**刻漏 / Clepse**（拼音别名 `kelou`），四个内置清单为守拙/Tasks、拾遗/Reminders、朝夕/My Day、一隅/Private。
+Naming: see [../naming.md](../naming.md) — **刻漏 / Clepse** (alias `kelou`); built-in lists: 守拙/Tasks, 拾遗/Reminders, 朝夕/My Day, 一隅/Private.
 
-## 全部决策（无悬空项）
+## All decisions (no open items)
 
-### 范围与顺序
+### Scope and order
 
-| # | 决策 | 出处 |
+| # | Decision | Source |
 | --- | --- | --- |
-| 1 | **Web 先行**；桌面/移动薄壳排在 MVP 之后 | §3.1、ADR 0005 |
-| 2 | **先做 MVP**：交付"Web 本地可用（含 PWA）+ 可选自建同步" | §1.1、ADR 0005 |
-| 12 | **单用户自托管**，不做多租户 SaaS | §9.3、ADR 0005 |
-| 13 | **不做共享清单 / 指派** | §1.2、ADR 0005 |
-| 14 | **不支持联邦 / 跨服务端账号互通** | §1.2、ADR 0005 |
-| 15 | **E2EE 暂无计划** | §11、ADR 0005 |
-| 16 | **附件备份（zip）无排期**，等真实需求 | §1.2、ADR 0005 |
+| 1 | **Web first**; desktop/mobile shells come after the MVP | §3.1, ADR 0005 |
+| 2 | **MVP first**: ship local Web (PWA-capable) + optional self-hosted sync, then iterate | §1.1, ADR 0005 |
+| 12 | **Single-user self-hosted**; no multi-tenant SaaS | §9.3, ADR 0005 |
+| 13 | **No shared lists / assignment** | §1.2, ADR 0005 |
+| 14 | **No federation / cross-server account portability** | §1.2, ADR 0005 |
+| 15 | **E2EE not planned** | §11, ADR 0005 |
+| 16 | **Attachment backup (zip) unscheduled**; revisit on real demand | §1.2, ADR 0005 |
 
-### 运行模式与数据
+### Modes and data
 
-| # | 决策 | 出处 |
+| # | Decision | Source |
 | --- | --- | --- |
-| 3 | 默认纯本地、零网络、无账号；在线同步可选开启 | §3.5、ADR 0003 |
-| 4 | 本地模式也生成 HLC 与 `opId`，开启同步时零重构 | §3.5.1 |
-| 5 | `core` 不依赖 `sync`；同步是可挂载旁路 | §3.5.2 |
-| 6 | 开启同步默认"把本地数据带上去"，上传前显式确认 | §3.5.3 |
-| 7 | 导出：JSON（默认）/ YAML / Markdown（有损） | §3.5.6 |
-| 8 | 墓碑默认不导出；含墓碑用 `deleted` 独立分组 | §3.5.6.1 |
-| 9 | 任何格式都不含附件；导出前强制弹窗 | §3.5.6.2 |
+| 3 | Local-only by default, zero network, no account; sync is opt-in | §3.5, ADR 0003 |
+| 4 | Local mode still writes HLC + `opId`, so enabling sync needs no rewrite | §3.5.1 |
+| 5 | `core` does not depend on `sync`; sync is a mountable sidecar | §3.5.2 |
+| 6 | Enabling sync uploads local data first, with explicit confirmation | §3.5.3 |
+| 7 | Export: JSON (default) / YAML / Markdown (lossy) | §3.5.6 |
+| 8 | Tombstones excluded by default; `includeDeleted` emits a separate `deleted` group | §3.5.6.1 |
+| 9 | No format includes attachments; export shows a mandatory warning dialog | §3.5.6.2 |
 
-### 协议与服务端
+### Protocol and servers
 
-| # | 决策 | 出处 |
+| # | Decision | Source |
 | --- | --- | --- |
-| 10 | 传输默认 `auto`：WS → SSE → 轮询自动降级，不另设开关 | §6.10 |
-| 11 | 两版服务端：Node/PG 与 Workers/DO，共用 `server-core` | §9、ADR 0004 |
+| 10 | Transport defaults to `auto`: WS → SSE → polling, no separate switch | §6.10 |
+| 11 | Two server implementations: Node/PG and Workers/DO, sharing `server-core` | §9, ADR 0004 |
 
-### UI 与工程
+### UI and engineering
 
-| # | 决策 | 出处 |
+| # | Decision | Source |
 | --- | --- | --- |
-| 17 | 全部页面可替换（含登录/设置），敏感面由内核持有 | §3.3.1 |
-| 18 | 槽位机制**不是安全边界**，只防误用不防恶意 | §3.3.2 |
-| 19 | 不做插件热加载；引包 + 编译期覆盖槽位 | ADR 0002 |
-| 20 | 无头模式仅作 `--headless` 构建，供测试/CI | §3.4 |
+| 17 | Every screen is replaceable (incl. login/settings); kernel owns sensitive surfaces | §3.3.1 |
+| 18 | Slots are **not a security boundary**; they guard against misuse, not malware | §3.3.2 |
+| 19 | No hot-loaded UI plugins; import + compile-time slot overrides | ADR 0002 |
+| 20 | Headless mode is a `--headless` build only, for tests/CI | §3.4 |
 
-## 变更流程
+## Change process
 
-需要推翻某条决策时：新增 ADR 记录"背景 / 考量过的方案 / 决策 / 后果"，在 ADR 里写明"取代 ADR-XXXX"，然后更新本表与主文档对应章节。不要在正文里直接改结论而不留痕——半年后没人记得为什么。
+To overturn a decision: add a new ADR describing context / options considered / decision / consequences, state "supersedes ADR-XXXX", and update this table plus the corresponding section of the design doc. Don't silently edit conclusions — six months from now nobody will remember why.
