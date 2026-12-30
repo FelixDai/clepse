@@ -8,7 +8,26 @@ Chinese name **刻漏**, English name **Clepse**, pinyin alias `kelou`. For the 
 
 ## Status
 
-**Design stage.** The technical design is finalized (v1.8); no code yet.
+**Local Web preview.** Create lists and tasks, track steps, dates, stars and notes, or organize your day with My Day. Includes search, filters, sorting, English and Simplified Chinese, and light and dark themes.
+
+Use one tab in a recent browser with OPFS and Web Locks over HTTPS or localhost. Data belongs to the current browser profile and origin (including the port). Clearing site data erases it. An open page works offline; offline startup, sync, reminders, Private and full JSON/YAML backups are still planned.
+
+## Markdown checklists
+
+Open **Import & export**, paste a checklist or choose a UTF-8 file (up to 1 MiB), review the preview, then confirm. Example:
+
+```md
+# Groceries
+- [ ] Buy fruit
+  - [x] Apples
+  - [ ] Pears
+- [x] Buy milk
+  Due: 2026-12-31 · ⭐
+```
+
+Each heading with tasks creates a new list. Earlier tasks go to Tasks. Nested checkboxes become steps, flattened to one level. Ordinary prose and fenced code are skipped. Importing twice creates duplicates. Markdown export includes all lists and omits notes, My Day dates, IDs and history. Keep the originals if these fields matter.
+
+## Design documents
 
 - Design: [docs/design.md](docs/design.md)
 - Sync protocol spec: [docs/protocol/ws-v1.md](docs/protocol/ws-v1.md)
@@ -16,7 +35,7 @@ Chinese name **刻漏**, English name **Clepse**, pinyin alias `kelou`. For the 
 - Naming: [docs/naming.md](docs/naming.md)
 - Research notes (template): [docs/research/todo-sync-findings.md](docs/research/todo-sync-findings.md)
 
-## Three ways to use it
+## Deployment options in the design
 
 | Mode | Needs a server | Multi-device | Best for |
 | --- | --- | --- | --- |
@@ -24,9 +43,9 @@ Chinese name **刻漏**, English name **Clepse**, pinyin alias `kelou`. For the 
 | **Self-hosted** | Yes (`apps/server`) | Yes | Syncing across your devices |
 | **Workers** | Yes (`apps/server-cf`) | Yes | Zero-ops deployment |
 
-Local-only mode makes no network requests and requires no account.
+Local mode requires no account and sends no task data over the network.
 
-## Repository layout
+## Target repository layout
 
 ```
 apps/
@@ -49,17 +68,19 @@ packages/
 
 ## Development
 
-> Commands below are planned; the repository currently contains documentation only.
+Use Node.js 24 and pnpm 10. Local end-to-end tests use installed Chrome.
 
 ```bash
 pnpm install
 pnpm dev               # start the web dev server
-pnpm test              # unit + protocol tests
+pnpm test              # core, SQLite and Markdown tests
+pnpm lint
 pnpm build             # production build
-pnpm build --headless  # headless build (tests/CI only)
+pnpm test:e2e          # tests the production build
+pnpm preview           # serve the production build
 ```
 
-## Design highlights
+## Design goals
 
 - **Local-first by default**: SQLite + OPFS, zero network requests, no account.
 - **Optional sync**: field-level LWW + HLC; conflicts converge automatically without data loss.

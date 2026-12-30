@@ -34,7 +34,7 @@ Naming: see [../naming.md](../naming.md) — **刻漏 / Clepse** (alias `kelou`)
 | 4 | Local mode still writes HLC + `opId`, so enabling sync needs no rewrite | §3.5.1 |
 | 5 | `core` does not depend on `sync`; sync is a mountable sidecar | §3.5.2 |
 | 6 | Enabling sync uploads local data first, with explicit confirmation | §3.5.3 |
-| 7 | Export: JSON (default) / YAML / Markdown (lossy) | §3.5.6 |
+| 7 | JSON/YAML backup and restore; Markdown export and import as new items | §3.5.6 |
 | 8 | Tombstones excluded by default; `includeDeleted` emits a separate `deleted` group | §3.5.6.1 |
 | 9 | No format includes attachments; export shows a mandatory warning dialog | §3.5.6.2 |
 

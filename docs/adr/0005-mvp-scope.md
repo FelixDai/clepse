@@ -21,7 +21,7 @@ So an explicit scope cut and ordering is needed.
 
 | Scope | Content | Done when |
 | --- | --- | --- |
-| Local mode (core) | Web + OPFS-SQLite CRUD, clocks/opId, outbox, three export formats, JSON/YAML import, PWA offline, multi-tab | **Local-only usable and shippable** |
+| Local mode (core) | Web + OPFS-SQLite CRUD, clocks/opId, outbox, three export formats, JSON/YAML restore, Markdown checklist import, PWA offline, multi-tab | **Local-only usable and shippable** |
 | Sync core | `server-core` + `apps/server`, HLC, field-level merge, ws-duplex | Sync core works end-to-end |
 | Mode switching | Local↔online switching, local data upload, auto-fallback | **MVP complete** |
 
@@ -74,7 +74,7 @@ Not because "Web is simpler", but because **validation cost is lowest**:
 
 **Costs**
 
-- No multi-device during the MVP: moving devices relies on export/import — must be said plainly in product copy.
+- In local mode, moving devices requires export/import. The Web MVP also targets optional multi-device sync with a self-hosted server.
 - Single-user self-hosting means users run their own container; those unwilling to operate use local-only or Workers.
 - `user_id` is kept but has only one value; converting to multi-tenant later needs sign-up flow, quotas and auditing — a separate design.
 

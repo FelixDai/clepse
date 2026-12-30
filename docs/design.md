@@ -2,7 +2,7 @@
 
 > **English** | [中文](design.zh-CN.md)
 
-> Version v1.8 (milestones kept local + docs completed) · 2026-12-29
+> Version v1.9 (Markdown checklist import) · 2026-12-30
 > Project name: **刻漏 / Clepse** (see [naming.md](naming.md); `kelou` is kept as a pinyin alias)
 > Technical direction: **local-first, local-only by default** + optional online sync + self-hosted headless backend + incremental sync + **configurable transport (WebSocket duplex by default, HTTP fallback)** + **one React app (Web / desktop / mobile thin shells)**
 >
@@ -24,6 +24,7 @@
 > v1.6: added two local-mode weak spots (Web reminders depend on a live page; offline startup depends on PWA); repository root `README.md` added.
 > v1.7: contract-level items (virtual scrolling / keyboard shortcuts / error message mapping) folded into MVP deliverables; README marked done.
 > v1.8: **milestones and progress are not committed to Git** (moved to a local tracking file); removed the old §12 and renumbered later sections; completed the protocol spec and the research record template.
+> v1.9: Markdown checklists can be previewed and imported as new tasks.
 > Uses REA (github.com/morluto/rea) for behaviour/protocol research; **does not copy its code, assets or brand**
 
 ---
@@ -59,7 +60,7 @@ Scope principle: **ship the MVP first, then enhance**. The MVP goal is "one pers
 | **Local mode (no server)** | ✅ **default** | |
 | **Online mode (single-user self-hosted)** | ✅ (opt-in) | |
 | **Export JSON / YAML** | ✅ (lossless, importable; no tombstones/attachments by default) | |
-| **Export Markdown** | ✅ (lossy, human-readable only) | |
+| **Markdown import and export** | ✅ (lossy, creates new items) | |
 | Recolouring / corner radius (design tokens) | ✅ | |
 | Full-text search (local FTS) | | ✅ |
 | Replace any UI component (slot registry) | | ✅ |
@@ -451,7 +452,7 @@ Three formats for three purposes; **only the first two round-trip losslessly**:
 | --- | --- | --- | --- | --- |
 | **JSON** | Backup & restore (default) | Complete: `id`/`rev`/`fieldClocks`/`opId` | ✅ lossless | ~6 MB |
 | **YAML** | Human reading, Git versioning, scripting | Complete (same field set as JSON) | ✅ lossless | ~5 MB |
-| **Markdown** | Sharing, archiving, pasting into notes | **Lossy**: list hierarchy and task text only | ❌ not supported | ~300 KB |
+| **Markdown** | Sharing and importing checklists | **Lossy**: lists, tasks, steps, completion, dates and stars | ✅ new items | ~300 KB |
 
 Three hard rules for all formats:
 
@@ -487,22 +488,24 @@ The `options` field faithfully records what trade-offs this export made; import 
 
 So the exporter **does not reuse a generic YAML serialiser's default behaviour**; it emits via explicit schemas. The importer parses strictly and errors on type mismatch rather than coercing silently.
 
-**Markdown (`todo-export.md`)**: for humans, not machines. Sections per list, checkboxes for task state, indentation for sub-steps:
+**Markdown (`clepse.md`)**: one heading per list, checkboxes for task state, indentation for steps:
 
 ```markdown
-# 工作
+# Work
 
-- [ ] 写周报
-  - [x] 收集数据
-  - [ ] 补充图表
-- [x] 提交报销
-  截止：2026-11-20 · ⭐
+- [ ] Write weekly report
+  - [x] Collect data
+  - [ ] Add charts
+- [x] Submit expenses
+  Due: 2026-11-20 · ⭐
 
-# 生活
-- [ ] 买牛奶
+# Home
+- [ ] Buy milk
 ```
 
-Marked explicitly as `lossy: true`. The UI button says "Export as Markdown (read-only, not importable)", so users don't mistake it for a backup. Missing fields (reminders, recurrence, ordering, tombstones, attachments) are omitted, because stuffing them into Markdown would ruin readability.
+Parse UTF-8 Markdown as GFM task lists. Skip ordinary paragraphs and fenced code, flatten nested checkbox items into steps, and preview before writing. Recognize the optional due date and star shown above. Each heading with tasks creates a new list, even if the name already exists. Tasks before a heading go to Tasks. Confirmed imports generate fresh IDs, clocks and operations in one transaction. Repeating the import creates duplicates.
+
+Markdown omits notes, My Day dates, reminders, recurrence, IDs, clocks, tombstones and attachments. It cannot restore the original dataset. The deletion options below apply to JSON/YAML only.
 
 #### 3.5.6.1 Tombstones (Deleted Items): Optional, Excluded by Default
 
@@ -569,8 +572,8 @@ The trigger is written here so nobody later asks "why not": **design it only whe
 
 - Export goes through the **kernel host block**, not any custom UI slot (ownership operation, §3.3.1).
 - Export content is stably sorted by `(list.sort_key, list.id, task.sort_key, task.id)` for easy diffing — making "export into Git regularly" a viable backup.
-- Import validates `formatVersion` and `schemaVersion` first; mismatch is rejected with a clear error, **no silent best-effort parsing**.
-- Import is "merge, not overwrite": match by `id`, resolve conflicts by field clocks per §5.4, never "file overwrites database".
+- JSON/YAML import validates `formatVersion` and `schemaVersion` first and rejects incompatible files.
+- JSON/YAML imports match by `id` and resolve conflicts by field clocks per §5.4. Markdown imports only create new items.
 
 ---
 
@@ -750,7 +753,7 @@ Request:
       "entityId": "0193...",
       "op": "upsert",
       "baseRev": 6,                     // version the client saw; statistics/diagnostics only
-      "fields": { "title": "买牛奶", "isCompleted": true },
+      "fields": { "title": "Buy milk", "isCompleted": true },
       "fieldClocks": {
         "title": "1763539200123-0001-d_7f3a",
         "isCompleted": "1763539201456-0000-d_7f3a"
@@ -1359,7 +1362,7 @@ The server is positioned as **one person running one instance for their own data
 | Recurring tasks across time zones ambiguous | Instances differ between devices | Expand using `task.timezone` + store `occurrence_date` |
 | Self-hosted ops burden | Barrier for individuals | **Default local mode needs no backend**; for sync pick `apps/server-cf` (zero ops) or `docker run` (single-user self-hosted, §9.3) |
 | **Local mode data loss (browser wipe / private mode)** | All data gone, unrecoverable | First-use warning; lossless JSON/YAML export, Markdown for human archive; desktop/mobile data in app dir, lower risk; copy states "no cloud recovery" |
-| **Three export formats to maintain** | Three code paths | JSON/YAML share one entity serialiser (split only at the serialiser layer); Markdown standalone and read-only; constrained by round-trip tests |
+| **Three export formats to maintain** | Separate representations | JSON/YAML share an entity serializer. Markdown tests cover its supported subset, preview and fresh IDs. |
 | **YAML implicit typing breaks round-trip** | Dates/booleans change after import | Explicit schema output + strict parsing; no generic serialiser defaults (§3.5.6) |
 | **Default no-tombstone makes "deleted things reappear"** | Confusing across devices | Import routes by `includeDeleted`: `false` does insert+update only, no delete, with warning; opt in for full restore (§3.5.6.1) |
 | **Export excludes attachments → silent data loss** | User thinks backup is complete | Mandatory dialog with attachment count and total size, stating no recovery; repeat in result toast (§3.5.6.2) |
@@ -1401,7 +1404,7 @@ Numbers match `docs/adr/README.md` for direct cross-reference.
 | 9 | Local mode also generates HLC and `opId`; enabling sync needs no refactor | §3.5.1 |
 | 10 | `core` does not depend on `sync`; sync is a mountable sidecar | §3.5.2 |
 | 11 | Enabling sync uploads local data first with explicit confirmation | §3.5.3 |
-| 12 | Export: JSON (default) / YAML / Markdown (lossy) | §3.5.6 |
+| 12 | JSON (default) / YAML for backup and restore; Markdown for export and import as new items | §3.5.6 |
 | 13 | Tombstones excluded by default; separate `deleted` group when included | §3.5.6.1 |
 | 14 | No format includes attachments; mandatory warning dialog before export | §3.5.6.2 |
 | 15 | Attachment backup (zip) unscheduled; revisit on real demand | §1.2, ADR 0005 |

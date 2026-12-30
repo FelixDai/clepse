@@ -8,7 +8,26 @@
 
 ## 状态
 
-**设计阶段**。技术方案已定稿（v1.8），代码尚未开始。
+**本地 Web 预览版**。支持清单、任务、子步骤、日期、星标、备注和「朝夕」视图，也可以搜索、筛选、排序、切换中英语言和明暗主题。
+
+请在支持 OPFS 和 Web Locks 的新版浏览器中通过 HTTPS 或 localhost 访问，同时只开一个标签页。数据保存在当前浏览器配置和站点（包括端口）下，清除站点数据会删除清单。打开页面后可断网编辑。离线启动、同步、提醒、「一隅」及完整 JSON/YAML 备份尚未提供。
+
+## Markdown 清单
+
+打开 **导入与导出**，粘贴清单或选择 UTF-8 文件（最大 1 MiB），预览后确认导入。例如：
+
+```md
+# 采购
+- [ ] 买水果
+  - [x] 苹果
+  - [ ] 梨
+- [x] 买牛奶
+  截止：2026-12-31 · ⭐
+```
+
+每个含任务的标题都会创建新清单。首个标题前的任务归入「守拙」。嵌套复选框会合并为一层子步骤，普通段落与围栏代码块会跳过。重复导入会产生重复条目。Markdown 导出包含所有清单，省略备注、「朝夕」日期、ID 和历史记录。如需保留这些字段，请保留原始数据。
+
+## 设计文档
 
 - 技术方案：[docs/design.zh-CN.md](docs/design.zh-CN.md)
 - 同步协议规范：[docs/protocol/ws-v1.zh-CN.md](docs/protocol/ws-v1.zh-CN.md)
@@ -16,7 +35,7 @@
 - 命名：[docs/naming.zh-CN.md](docs/naming.zh-CN.md)
 - 调研记录（模板）：[docs/research/todo-sync-findings.zh-CN.md](docs/research/todo-sync-findings.zh-CN.md)
 
-## 三种使用方式
+## 设计中的部署方式
 
 | 方式 | 需要服务器 | 多端 | 适用 |
 | --- | --- | --- | --- |
@@ -24,9 +43,9 @@
 | **自托管** | 是（`apps/server`） | 是 | 想在多台设备间同步 |
 | **Workers** | 是（`apps/server-cf`） | 是 | 想零运维 |
 
-纯本地模式不发起任何网络请求，不注册账号。
+本地模式无需账号，任务数据不会通过网络发送。
 
-## 目录结构
+## 目标目录结构
 
 ```
 apps/
@@ -49,17 +68,19 @@ packages/
 
 ## 开发
 
-> 以下为规划中的命令，仓库目前只有文档。
+使用 Node.js 24 和 pnpm 10。本地端到端测试使用已安装的 Chrome。
 
 ```bash
 pnpm install
 pnpm dev            # 启动 web 开发服务器
-pnpm test           # 单元 + 协议测试
+pnpm test           # 内核、SQLite 和 Markdown 测试
+pnpm lint
 pnpm build          # 生产构建
-pnpm build --headless  # 无头构建（仅测试/CI）
+pnpm test:e2e       # 测试生产构建
+pnpm preview        # 启动生产构建预览
 ```
 
-## 设计要点
+## 设计目标
 
 - **默认纯本地**：SQLite + OPFS，零网络请求，无需账号。
 - **可选同步**：字段级 LWW + HLC，冲突自动收敛，不丢数据。
