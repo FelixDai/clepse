@@ -11,7 +11,7 @@
 | [0004](0004-cloudflare-workers-server.zh-CN.md) | 以 Cloudflare Workers 作为示例服务端 | 已采纳 | §9.2 |
 | [0005](0005-mvp-scope.zh-CN.md) | MVP 范围与交付顺序（Web 先行、单用户自托管） | 已采纳 | §1.1、§9.3 |
 
-命名见 [../naming.md](../naming.zh-CN.md)：**刻漏 / Clepse**（拼音别名 `kelou`），四个内置清单为守拙/Tasks、拾遗/Reminders、朝夕/My Day、一隅/Private。
+刻漏及「守拙」「拾遗」「朝夕」「一隅」的名称由来与用法见[命名指南](../naming.zh-CN.md)。
 
 ## 全部决策（无悬空项）
 

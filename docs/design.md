@@ -1,9 +1,9 @@
-# 刻漏 / Clepse — Technical Design for a Local-First Task App
+# Clepse — Technical Design for a Local-First Task App
 
 > **English** | [中文](design.zh-CN.md)
 
 > Version v1.9 (Markdown checklist import) · 2026-12-30
-> Project name: **刻漏 / Clepse** (see [naming.md](naming.md); `kelou` is kept as a pinyin alias)
+> See the [naming guide](naming.md) for product and list names.
 > Technical direction: **local-first, local-only by default** + optional online sync + self-hosted headless backend + incremental sync + **configurable transport (WebSocket duplex by default, HTTP fallback)** + **one React app (Web / desktop / mobile thin shells)**
 >
 > Change log:
@@ -17,10 +17,10 @@
 > v0.9: tombstones **excluded by default** (optional, separate `deleted` group); **no format includes attachments**, export shows a mandatory warning (§3.5.6.1 / §3.5.6.2).
 > v1.0: attachment backup **unscheduled** — revisit only when attachments are actually used and users ask for it; no extension points reserved for now (§1.2).
 > v1.1: **all decisions converged, none open** — Web first, MVP first, single-user self-hosted, E2EE not planned, transport auto-fallback by default, no federation.
-> v1.2: MVP capability table aligned with scope cuts; added ADR 0005 recording the scope cuts; decision numbers unified with `docs/adr/README.md` as 20 items.
-> v1.3: project name set to **刻漏 / Clepse** (pinyin alias `kelou`); the four built-in lists named: 守拙/Tasks, 拾遗/Reminders, 朝夕/My Day, 一隅/Private (§1.1, naming.md).
-> v1.4: English name changed from Clepsydra to **Clepse** (Clepsydra was a mouthful); `kelou` kept as a pinyin alias.
-> v1.5: naming doc completed with etymology/allusions/usage (`naming.md`); added "Additional planning", listing 24 not-yet-expanded items marked for whether they block the MVP.
+> v1.2: Updated the MVP capabilities and documented the scope in ADR 0005. The [decision index](adr/README.md) lists 20 decisions.
+> v1.3: Chose the Chinese product name and the four built-in labels: Tasks, Reminders, My Day and Private (§1.1).
+> v1.4: Shortened the English name from Clepsydra to **Clepse** and retained the pinyin search alias.
+> v1.5: Added etymology, literary references and usage to the [naming guide](naming.md). Added 24 planning items and identified which ones block the MVP.
 > v1.6: added two local-mode weak spots (Web reminders depend on a live page; offline startup depends on PWA); repository root `README.md` added.
 > v1.7: contract-level items (virtual scrolling / keyboard shortcuts / error message mapping) folded into MVP deliverables; README marked done.
 > v1.8: **milestones and progress are not committed to Git** (moved to a local tracking file); removed the old §12 and renumbered later sections; completed the protocol spec and the research record template.
@@ -33,30 +33,30 @@
 
 ### 1.1 Product Goals
 
-Clepse (刻漏) is a **local-first task list app**. In experience it follows Microsoft To Do, but its positioning differs: by default data lives only on your own device; sync is an optional enhancement.
+Clepse is a **local-first task list app** inspired by Microsoft To Do. By default, tasks stay on the device and require no account.
 
-The emphasis is "works offline, syncs without errors whenever you want, and you own your data".
+The Web MVP should let one person create, edit and export tasks offline. Users who want to sync across devices can connect to a single-user server they host themselves.
 
-Scope principle: **ship the MVP first, then enhance**. The MVP goal is "one person is fully productive on their own machine" — writable purely locally, exportable, optionally connected to a self-hosted single-user server.
+**Built-in lists and views**
 
-**Four built-in lists** (see [naming.md](naming.md)):
-
-| Chinese | English | Role |
-| --- | --- | --- |
-| 守拙 | Tasks | Default list; anything can go here |
-| 拾遗 | Reminders | Holds tasks with reminders |
-| 朝夕 | My Day | What to do today |
-| 一隅 | Private | Private list, requires re-verification |
+| Name | Role |
+| --- | --- |
+| Tasks | Default list for new tasks |
+| My Day | Shows tasks selected for today across lists |
+| Important | Shows starred tasks across lists |
+| Planned | Shows tasks with a due date across lists |
+| Reminders | Holds tasks with a reminder time |
+| Private | Requires re-authentication to view |
 
 | Capability | MVP | v1 (post-MVP) |
 | --- | --- | --- |
 | Lists: create/edit/delete, colour/icon, ordering | ✅ | |
-| Four built-in lists (table above) | ✅ | |
+| Built-in lists and views (table above) | ✅ | |
 | Tasks: create/edit/delete, complete/uncomplete | ✅ | |
 | Sub-steps (checklist items) | ✅ | |
 | Due date / reminder time | ✅ | |
 | Importance (star), notes | ✅ | |
-| 朝夕 / My Day | ✅ | |
+| Add tasks to My Day | ✅ | |
 | **Local mode (no server)** | ✅ **default** | |
 | **Online mode (single-user self-hosted)** | ✅ (opt-in) | |
 | **Export JSON / YAML** | ✅ (lossless, importable; no tombstones/attachments by default) | |
@@ -87,7 +87,7 @@ Scope principle: **ship the MVP first, then enhance**. The MVP goal is "one pers
 | Metric | Target |
 | --- | --- |
 | Offline writable | 100% of operations work offline; persisted locally takes effect immediately |
-| Default mode | **Local-only, zero network requests**; first launch asks for no server, no account; opens straight into "守拙 / Tasks" |
+| Default mode | **Local only, zero network requests**. Open **Tasks** on first launch without account setup or server configuration. |
 | Mode switching | Local ↔ online reversible: enabling sync loses no local data; disabling keeps the local DB |
 | Sync latency (online, change on one device → visible on another) | P95 < 300 ms same region (WS direct push), < 800 ms cross-region |
 | Reconnect recovery | Reconnect to fully caught up < 2 s (resume by cursor, no full re-pull) |
@@ -121,7 +121,7 @@ The point of REA is: **before designing our protocol, understand how To Do reall
 2. Is push granularity "whole-entity overwrite" or "field patch", and does it carry a client version for optimistic concurrency?
 3. When two devices concurrently change different fields of one task, are both kept (field-level merge) or is the whole task overwritten?
 4. Is delete hard or a tombstone? How long are tombstones kept? Can an offline device get tombstones on return?
-5. Is "My Day" (朝夕 / My Day) reset server-side daily, or filtered client-side by local date?
+5. Does Microsoft To Do reset **My Day** on the server each day, or does the client filter tasks by local date?
 6. Where is recurring-task completion stored (series / single occurrence), and how does it stay consistent across devices?
 7. Are reminders server-pushed or scheduled locally? Will multiple devices pop duplicate notifications?
 8. First-login full sync: page size, paging method, compression?
@@ -230,8 +230,8 @@ repo/
    ├─ adr/              # Architecture decision records (0001~0005 + index)
    ├─ protocol/         # ws-v1 spec + frame JSON Schemas (written)
    ├─ research/         # REA research log (template created)
-   ├─ naming.zh-CN.md   # Naming: 刻漏 / Clepse (alias kelou) + four built-in lists
-   ├─ naming.md
+   ├─ naming.md         # Product, list and view names
+   ├─ naming.zh-CN.md
    ├─ design.zh-CN.md
    └─ design.md
 ```
@@ -612,16 +612,15 @@ create table lists (
 );
 ```
 
-The four built-in lists are created by the migration script on first launch; `kind` is unique and **neither deletable nor changeable**; user-created lists have `kind = 'user'`.
+The design specifies three built-in rows in `lists` at first launch, one per reserved `kind`. Users cannot delete them or change their `kind`. User-created lists share `kind = 'user'`. The current Web preview creates only **Tasks**.
 
-| kind | Chinese | English | Behavioural constraint |
-| --- | --- | --- | --- |
-| `tasks` | 守拙 | Tasks | Default list; landing place for tasks with no other list; `is_default = true` |
-| `reminders` | 拾遗 | Reminders | Tasks entering this list must have `reminder_at`; when moved here without one, prompt for a time |
-| `my_day` | 朝夕 | My Day | Virtual view, not a real row; filtered by `tasks.my_day_date = today`. **So it has no `lists` row** |
-| `private` | 一隅 | Private | Requires re-verification to view; method comes in v1 design (local PIN / system biometrics) |
+| `kind` | Name | Constraint |
+| --- | --- | --- |
+| `tasks` | Tasks | Default destination for tasks without another list; `is_default = true` |
+| `reminders` | Reminders | Require `reminder_at`. Prompt for a time when moving a task without one into this list. |
+| `private` | Private | Require re-authentication to view the list. The v1 design considers a local PIN or system biometrics. |
 
-> `my_day` is a smart list, matching To Do's My Day: "add to My Day" is the `my_day_date` field, not "belongs to some list". So `kind` does not include `my_day`, and there is no `lists` row for it — an easy mistake: treating My Day as a real list also raises "can a task belong to several lists?".
+**My Day**, **Important** and **Planned** filter `tasks` by `my_day_date`, `importance` and `due_date`, respectively. These views need no rows in `lists` or additional `kind` values. Adding a task to My Day leaves its `list_id` unchanged.
 
 **tasks**
 
@@ -1157,7 +1156,7 @@ Default `auto`: **try `ws-duplex` first; two failures → `sse-pull`; then `http
 
 | Feature | Design |
 | --- | --- |
-| 朝夕 / My Day | `my_day_date` stores the date. UI filters `my_day_date = today(device TZ)`. A client timer refreshes the view across midnight (**server does no reset job**, avoiding multi-timezone users being reset by "server time") |
+| My Day | Show tasks whose `my_day_date` matches the device's local date. The client refreshes the view at local midnight. No server reset is needed. |
 | Complete / uncomplete | `is_completed` + `completed_at`, each field with its own clock; uncompleting sets `false` and `completed_at=null` |
 | Recurring tasks | Store `rrule`; **client expands** the next N days (default 30) into virtual instances; completing one creates/updates the `series_id + occurrence_date` entity. No server-side batch generation — avoids the unsolvable "whose timezone does the server expand in" |
 | Reminders | `reminder_at` is an absolute instant. Client delivers local notifications (reliable, no server); server worker only provides **offline/background** fallback push (deduped by `(task_id, reminder_at, device)`, avoiding duplicate ringing across devices: push only the most active device per user) |
@@ -1389,7 +1388,7 @@ The server is positioned as **one person running one instance for their own data
 
 ## 13. Decision Record (20 items, all decided)
 
-Numbers match `docs/adr/README.md` for direct cross-reference.
+See the [decision index](adr/README.md) for background and rationale.
 
 | # | Decision | Source |
 | --- | --- | --- |
@@ -1414,7 +1413,7 @@ Numbers match `docs/adr/README.md` for direct cross-reference.
 | 18 | Slots are **not a security boundary**; guard misuse, not malware | §3.3.2 |
 | 20 | Headless mode only as a `--headless` build for tests/CI | §3.4 |
 
-**All 20 decisions are settled.** For future changes follow `docs/adr/README.md` and update this table. Another 24 **not-yet-expanded planning items** are listed in §14.
+**All 20 decisions are settled.** For future changes follow the [decision index](adr/README.md) and update this table. Another 24 **not-yet-expanded planning items** are listed in §14.
 
 ---
 

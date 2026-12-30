@@ -2,15 +2,13 @@
 
 > **中文** | [English](README.md)
 
-一款本地优先的清单应用。默认数据只在你自己的设备上，同步是可选增强。
-
-中文名 **刻漏**，英文名 **Clepse**，拼音别名 `kelou`。命名理由见 [docs/naming.zh-CN.md](docs/naming.zh-CN.md)。
+刻漏是一款本地优先的清单应用。任务保存在当前浏览器中，无需注册账号即可使用。
 
 ## 状态
 
-**本地 Web 预览版**。支持清单、任务、子步骤、日期、星标、备注和「朝夕」视图，也可以搜索、筛选、排序、切换中英语言和明暗主题。
+**本地 Web 预览版**。你可以创建清单、将任务拆成子步骤，在「朝夕」里安排今天的任务。标星的任务会出现在「重要」中，设置了截止日期的任务会出现在「计划内」中。还可以添加备注、搜索、筛选和排序任务，切换中英文界面及明暗主题。
 
-请在支持 OPFS 和 Web Locks 的新版浏览器中通过 HTTPS 或 localhost 访问，同时只开一个标签页。数据保存在当前浏览器配置和站点（包括端口）下，清除站点数据会删除清单。打开页面后可断网编辑。离线启动、同步、提醒、「一隅」及完整 JSON/YAML 备份尚未提供。
+请在支持 OPFS 和 Web Locks 的新版浏览器中通过 HTTPS 或 localhost 访问，同时只开一个标签页。数据保存在当前浏览器配置和站点（包括端口）下，清除站点数据会删除清单。打开页面后可断网编辑。离线启动、可选同步、「拾遗」「一隅」及完整 JSON/YAML 备份尚未提供。
 
 ## Markdown 清单
 
@@ -32,7 +30,7 @@
 - 技术方案：[docs/design.zh-CN.md](docs/design.zh-CN.md)
 - 同步协议规范：[docs/protocol/ws-v1.zh-CN.md](docs/protocol/ws-v1.zh-CN.md)
 - 架构决策：[docs/adr/README.zh-CN.md](docs/adr/README.zh-CN.md)
-- 命名：[docs/naming.zh-CN.md](docs/naming.zh-CN.md)
+- [刻漏和内置清单的名称由来](docs/naming.zh-CN.md)
 - 调研记录（模板）：[docs/research/todo-sync-findings.zh-CN.md](docs/research/todo-sync-findings.zh-CN.md)
 
 ## 设计中的部署方式

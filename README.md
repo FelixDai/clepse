@@ -2,15 +2,13 @@
 
 > **English** | [中文](README.zh-CN.md)
 
-A local-first task list app. By default your data lives only on your own device; sync is an optional enhancement.
-
-Chinese name **刻漏**, English name **Clepse**, pinyin alias `kelou`. For the reasoning behind the name, see [docs/naming.md](docs/naming.md).
+Clepse is a local-first task list app. Your tasks stay in your browser, and you can use the app without an account.
 
 ## Status
 
-**Local Web preview.** Create lists and tasks, track steps, dates, stars and notes, or organize your day with My Day. Includes search, filters, sorting, English and Simplified Chinese, and light and dark themes.
+**Local Web preview.** Create lists, break tasks into steps and plan your day with **My Day**. Starred tasks appear in **Important**, and tasks with due dates appear in **Planned**. You can also add notes, search, filter and sort tasks, switch languages and choose a light or dark theme.
 
-Use one tab in a recent browser with OPFS and Web Locks over HTTPS or localhost. Data belongs to the current browser profile and origin (including the port). Clearing site data erases it. An open page works offline; offline startup, sync, reminders, Private and full JSON/YAML backups are still planned.
+Use one tab in a recent browser with OPFS and Web Locks over HTTPS or localhost. Data belongs to the current browser profile and origin (including the port). Clearing site data erases it. An open page works offline. Offline startup, optional sync, **Reminders**, **Private** and full JSON/YAML backups are still planned.
 
 ## Markdown checklists
 
@@ -25,14 +23,14 @@ Open **Import & export**, paste a checklist or choose a UTF-8 file (up to 1 MiB)
   Due: 2026-12-31 · ⭐
 ```
 
-Each heading with tasks creates a new list. Earlier tasks go to Tasks. Nested checkboxes become steps, flattened to one level. Ordinary prose and fenced code are skipped. Importing twice creates duplicates. Markdown export includes all lists and omits notes, My Day dates, IDs and history. Keep the originals if these fields matter.
+Each heading with tasks creates a new list. Items before the first heading go to **Tasks**. Nested checkboxes become steps, flattened to one level. Ordinary prose and fenced code are skipped. Importing twice creates duplicates. Markdown export includes all lists and omits notes, **My Day** dates, IDs and history. Keep the originals if these fields matter.
 
 ## Design documents
 
 - Design: [docs/design.md](docs/design.md)
 - Sync protocol spec: [docs/protocol/ws-v1.md](docs/protocol/ws-v1.md)
 - Architecture decisions: [docs/adr/README.md](docs/adr/README.md)
-- Naming: [docs/naming.md](docs/naming.md)
+- [How Clepse and its lists got their names](docs/naming.md)
 - Research notes (template): [docs/research/todo-sync-findings.md](docs/research/todo-sync-findings.md)
 
 ## Deployment options in the design

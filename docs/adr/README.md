@@ -10,7 +10,7 @@
 | [0004](0004-cloudflare-workers-server.md) | Cloudflare Workers as the example server | Accepted | §9.2 |
 | [0005](0005-mvp-scope.md) | MVP scope and delivery order | Accepted | §1.1, §9.3 |
 
-Naming: see [../naming.md](../naming.md) — **刻漏 / Clepse** (alias `kelou`); built-in lists: 守拙/Tasks, 拾遗/Reminders, 朝夕/My Day, 一隅/Private.
+The [naming guide](../naming.md) explains the name Clepse and the labels **Tasks**, **Reminders**, **My Day** and **Private**.
 
 ## All decisions (no open items)
 

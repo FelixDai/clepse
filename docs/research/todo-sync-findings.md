@@ -20,7 +20,7 @@ Each conclusion follows this format:
 - Conclusion: one sentence
 - Evidence: <HAR file + timestamp/index> or <decompiled snippet path:line> or <screenshot>
 - Confidence: high / medium / low
-- Impact on us: adopt / don't adopt / adjust design §x.y
+- Impact on Clepse: adopt / don't adopt / adjust design §x.y
 ```
 
 Evidence files go in `fixtures/` (desensitized), named `<date>-<scenario>.har`. Raw captures never enter the repo.
@@ -59,13 +59,13 @@ Evidence files go in `fixtures/` (desensitized), named `<date>-<scenario>.har`. 
 - Confidence: (TBD)
 - Related design: §4.2 same-transaction batch tombstones, §5.1 `changes` kept 30 days.
 
-### Q5. Is "My Day" reset server-side daily
+### Q5. Does Microsoft To Do reset My Day on the server each day?
 
 - To confirm: server-side scheduled cleanup, or client-side local-date filtering?
 - Conclusion: (TBD)
 - Evidence: (TBD)
 - Confidence: (TBD)
-- Related design: §7 — we choose client-side filtering by device timezone; no server reset.
+- Clepse design (§7): My Day uses the device's local date. The server does not reset it.
 
 ### Q6. Where recurring-task completion state is stored
 
@@ -93,13 +93,13 @@ Evidence files go in `fixtures/` (desensitized), named `<date>-<scenario>.har`. 
 
 ## 4. "Adopt / Don't Adopt" Comparison
 
-| # | What To Do does (fill) | Our choice (decided) | Why different |
+| # | Microsoft To Do (to verify) | Clepse design | Rationale |
 | --- | --- | --- | --- |
 | 1 | (TBD) | Per-user monotonic `seq` | No clock skew; trimming can explicitly return `CURSOR_EXPIRED` |
 | 2 | (TBD) | Field patches + HLC | Two devices editing different fields concurrently both survive |
 | 3 | (TBD) | Field-level LWW | Explainable; better than whole-entity overwrite |
 | 4 | (TBD) | 30-day tombstones | Supports offline devices and "Recently deleted" |
-| 5 | (TBD) | Client filters by local date | Avoids "whose timezone does the server reset in" |
+| 5 | (TBD) | My Day filters tasks by the device's local date | Each device follows its own time zone |
 | 6 | (TBD) | Client expansion + `occurrence_date` | Consistent across time zones |
 | 7 | (TBD) | Client-first local notifications | Reliable, no server needed |
 | 8 | (TBD) | Paging + compression | Controlled first-launch on large stores |

@@ -1,4 +1,4 @@
-# Clepse 同步协议 v1 — WebSocket 双工
+# 刻漏同步协议 v1 — WebSocket 双工
 
 > **中文** | [English](ws-v1.md)
 
