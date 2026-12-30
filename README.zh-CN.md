@@ -68,7 +68,7 @@ packages/
 
 ## 开发
 
-使用 Node.js 24 和 pnpm 10。本地端到端测试使用已安装的 Chrome。
+使用最新的 Node.js LTS 和 pnpm 10。CI 从 `.nvmrc` 读取 `lts/*`。在 macOS/Linux 上使用 nvm 时，在仓库根目录运行 `nvm install`；使用 nvm-windows 时，依次运行 `nvm install lts` 和 `nvm use lts`。本地端到端测试使用已安装的 Chrome。
 
 ```bash
 pnpm install

@@ -68,7 +68,7 @@ packages/
 
 ## Development
 
-Use Node.js 24 and pnpm 10. Local end-to-end tests use installed Chrome.
+Use the latest Node.js LTS and pnpm 10. CI reads `lts/*` from `.nvmrc`. Run `nvm install` in the repository root with nvm on macOS/Linux, or `nvm install lts` and `nvm use lts` with nvm-windows. Local end-to-end tests use installed Chrome.
 
 ```bash
 pnpm install
