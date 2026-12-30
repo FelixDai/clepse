@@ -1,4 +1,4 @@
-# Clepse (刻漏)
+# Clepse
 
 > **English** | [中文](README.zh-CN.md)
 
