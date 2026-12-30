@@ -1,0 +1,29 @@
+{
+  "name": "clepse",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.3",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @clepse/app dev",
+    "build": "pnpm typecheck && pnpm --filter @clepse/app build",
+    "preview": "pnpm --filter @clepse/app preview",
+    "test": "vitest run packages",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write \"{apps,packages,tests}/**/*.{ts,tsx,css}\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^24.10.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.47.0",
+    "vitest": "^4.0.0"
+  }
+}

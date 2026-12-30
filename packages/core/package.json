@@ -1,0 +1,9 @@
+{
+  "name": "@clepse/core",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@clepse/domain": "workspace:*"
+  }
+}

@@ -39,6 +39,8 @@ Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
 coverage/
+playwright-report/
+test-results/
 
 # Local-only working notes & milestone progress (kept on disk, NOT in git)
 .progress/

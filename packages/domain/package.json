@@ -1,0 +1,11 @@
+{
+  "name": "@clepse/domain",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "fractional-indexing": "^3.2.0",
+    "uuid": "^13.0.0",
+    "zod": "^4.1.12"
+  }
+}

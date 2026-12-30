@@ -1,0 +1,14 @@
+{
+  "name": "@clepse/export",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@clepse/domain": "workspace:*",
+    "@types/mdast": "^4.0.4",
+    "mdast-util-from-markdown": "^2.0.2",
+    "mdast-util-gfm-task-list-item": "^2.0.0",
+    "mdast-util-to-string": "^4.0.0",
+    "micromark-extension-gfm-task-list-item": "^2.1.0"
+  }
+}

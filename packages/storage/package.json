@@ -1,0 +1,13 @@
+{
+  "name": "@clepse/storage",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sqlite": "./src/sqlite.ts"
+  },
+  "dependencies": {
+    "@clepse/domain": "workspace:*",
+    "@sqlite.org/sqlite-wasm": "^3.51.1-build1"
+  }
+}
