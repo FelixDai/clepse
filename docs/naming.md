@@ -1,15 +1,17 @@
-# Naming
+# Clepse Naming Guide
 
 > **English** | [中文](naming.zh-CN.md)
 
-| Item | Value |
+Use **Clepse** in English titles, prose and interface text. Use the corresponding local name in each translation, including the first mention. Keep bilingual comparisons here so readers can look up a name without encountering both forms throughout the documentation.
+
+| Context | Name |
 | --- | --- |
-| Chinese name | **刻漏** (kè lòu) |
-| English name | **Clepse** |
-| Pinyin alias | **Kelou** |
-| npm package | `clepse` |
-| Repository | `clepse` |
-| CLI | `clepse` |
+| English display name | **Clepse** |
+| Simplified Chinese display name | **刻漏** (kè lòu) |
+| Pinyin search alias | `kelou` |
+| Repository and workspace root | `clepse` |
+| Workspace packages | `@clepse/*` |
+| Planned command name | `clepse` |
 
 ---
 
@@ -35,39 +37,21 @@ A *kelou* is an ancient Chinese timekeeper. A vessel of water (the "leak pot", �
 
 ### 1.3 Why This Name
 
-**Reason 1: the structure matches the product's technical shape.**
+Water flows continuously, and the marks on the scale let you check the time at a glance. We wanted the same quiet rhythm for Clepse: you can open a list whenever you want to see what remains.
 
-A *kelou* has two parts: a continuously flowing source (漏) and a readable state (刻). This project has the same: a continuously changing stream of tasks (edits, completions, deletions) and a local snapshot readable at any time (SQLite). **The graduation is the view.**
-
-**Reason 2: it pinpoints where todo anxiety actually comes from.**
-
-The water keeps dripping whether or not you're doing something else. The essence of a todo list is not "too many things" but **time flowing away while you haven't checked how much is left**. The image carries that anxiety naturally, yet stays quiet — it doesn't nag, it only shows.
-
-**Reason 3: it points the opposite way from To Do.**
-
-`To Do` is an imperative aimed at the user: **you go do**. 刻漏 is a noun, a device that runs by itself sitting there: **time is passing, look for yourself**. That isn't wordplay — it decides whether the product is a "nagging tool" or an "observing tool". We choose the latter.
-
-**Reason 4: it fits the technical positioning.**
-
-A water clock is **an object kept in your own house**: no network, no reporting to anyone. That matches "local-only by default, single-user self-hosted". A cloud todo app would better be called "hub" or "collab"; a thing-like name like 刻漏 only belongs to a local-first product.
+The image also fits the local-first design. As you edit and complete tasks, Clepse updates a local SQLite database. Your lists remain available on your device without an account or a connection to a sync server.
 
 ### 1.4 Usage
 
 | Context | Form | Example |
 | --- | --- | --- |
-| Chinese product name | 刻漏 | 「打开刻漏」 ("Open Clepse") |
-| Chinese mention (written) | 刻漏 | 「用刻漏记一下」 ("note it in Clepse") |
-| Chinese mention (spoken/short) | 刻漏 (no abbreviation) | Don't shorten to "漏" — too ambiguous |
-| English product name | Clepse | "Open Clepse" |
-| Pinyin alias | Kelou | Repo mirror, community tag, search fallback |
-| Code identifier | `clepse` | `clepse-core`, `clepse-server` |
-| CLI | `clepse` | `clepse --version` |
+| English README and prose | Clepse | Open Clepse and select **Tasks**. |
+| Chinese README and prose | 刻漏 | 打开刻漏，选择「守拙」。 |
+| Search term | `kelou` | Pinyin lookup |
+| Package import | `@clepse/core` | `import { Core } from "@clepse/core"` |
+| Export filename | `clepse.md` | Same filename in both languages |
 
-**Don'ts**:
-
-- Don't abbreviate to "漏" or "刻" (ambiguous, loses the image)
-- Don't transliterate "克莱普斯" as the official name (only for pronunciation notes)
-- Don't mix Clepse into Chinese UI (Chinese UI uses 刻漏 throughout; English UI uses Clepse throughout)
+Use the full local name on its own. Omit parenthetical translations, slash-separated names and pinyin from headings and running text. Preserve the spelling and case of technical identifiers in every language.
 
 ---
 
@@ -75,7 +59,7 @@ A water clock is **an object kept in your own house**: no network, no reporting 
 
 ### 2.1 Etymology
 
-`Clepse` is cut from **clepsydra** (Greek κλεψύδρα), "water clock" — the literal translation of 刻漏.
+Clepse is short for *clepsydra* (Greek κλεψύδρα), a water clock. Both product names refer to the same timekeeping device.
 
 Broken down:
 
@@ -99,7 +83,7 @@ The word entered Latin as `clepsydra` and survived in English as the literary te
 - The ending `-dra` is a rare consonant cluster
 - Nothing in daily life rhymes with it, so memory has no hook
 
-`Clepse` (pronounced /klɛps/, "克莱普斯") instead:
+Clepse is pronounced /klɛps/. The Chinese phonetic rendering “克莱普斯” is a pronunciation aid only.
 
 | | Clepsydra | Clepse |
 | --- | --- | --- |
@@ -122,35 +106,26 @@ The `-pse` ending isn't strange in English (eclipse, apse, glimpse), which gives
 
 ---
 
-## 3. Pinyin Alias: Kelou
+## 3. Pinyin Alias: `kelou`
 
-Keeping `kelou` has narrow but practical uses:
-
-| Use | Note |
-| --- | --- |
-| Search fallback | People type "刻漏" as pinyin; `kelou` finds it |
-| Repo mirror | Chinese-community mirrors can use `kelou`, no clash with the main `clepse` |
-| Domain fallback | `kelou.dev`, `kelou.io` are free (`.app` taken) |
-| Spoken introduction | For audiences unfamiliar with English, "刻漏, pinyin kelou" is quicker than spelling Clepse |
-
-**Not used as the product display name**: English speakers can't pronounce `kelou` (they read "KAY-loh"), and GitHub already has 12 repositories named that (2 related to the Chinese 刻漏) — insufficient distinctiveness.
+`kelou` is the lowercase pinyin spelling of the Chinese name without tone marks. It can help people find the project by typing its pronunciation. Reserve it for search terms, community tags and mirror names. The main repository remains `clepse`.
 
 ---
 
-## 4. Naming Check Results
+## 4. Naming History
 
-All candidates were checked against npm, PyPI, GitHub users/repos, and `.app` / `.dev` / `.io` domains.
+The table records the original shortlist and preliminary searches. Availability and counts can change. Check package registries and domains again before registration.
 
 | Candidate | Reading | Letters | npm | PyPI | .app / .dev / .io | GitHub repo search | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Clepse** | 克莱普斯 | 6 | FREE | FREE | **all FREE** | **0** | **Adopted** |
-| **Kelou** | 刻漏 | 5 | FREE | FREE | .app taken, rest FREE | 12 | **Kept as alias** |
+| `kelou` | 刻漏 | 5 | FREE | FREE | .app taken, rest FREE | 12 | **Kept as alias** |
 | Clepsa | 克莱普萨 | 6 | FREE | FREE | .app taken | 0 | Backup, not adopted |
 | Clepsydra | 克莱普西德拉 | 9 | taken | FREE | taken | 61 | Dropped (awkward) |
 | Horal | 霍拉尔 | 5 | FREE | FREE | all FREE | 120 (all "horaly") | Easy to say but means "of the hour" |
 | Horologium | 霍洛洛吉乌姆 | 10 | FREE | FREE | all FREE | 74 | Too bookish |
 
-`clepse` is the only candidate clean on all four (package, domain, repo, user).
+The chosen English name is **Clepse**. The project's GitHub repository is [FelixDai/clepse](https://github.com/FelixDai/clepse).
 
 ### 4.1 Known Collisions
 
@@ -170,16 +145,18 @@ All candidates were checked against npm, PyPI, GitHub users/repos, and `.app` / 
 
 ---
 
-## 5. Built-in List Names
+## 5. List and View Names
 
-English names follow Microsoft To Do convention; no literary translations.
+The English labels describe what each list or view does. The table pairs them with their Chinese names for translators.
 
-| Chinese | English | Identifier | Note |
-| --- | --- | --- | --- |
-| 守拙 | **Tasks** | `tasks` | Default list, same name as To Do's default |
-| 拾遗 | **Reminders** | `reminders` | Holds tasks with reminders |
-| 朝夕 | **My Day** | `my-day` / `myDay` | Smart list, same meaning as To Do |
-| 一隅 | **Private** | `private` | Private list, requires re-verification |
+| English | Simplified Chinese | Role |
+| --- | --- | --- |
+| **Tasks** | 守拙 | Default list |
+| **My Day** | 朝夕 | View of tasks selected for today |
+| **Important** | 重要 | View of starred tasks |
+| **Planned** | 计划内 | View of tasks with due dates |
+| **Reminders** | 拾遗 | Planned list for tasks with reminders |
+| **Private** | 一隅 | Planned list requiring re-authentication |
 
 ### 5.1 Allusions and Trade-offs
 
@@ -190,11 +167,9 @@ English names follow Microsoft To Do convention; no literary translations.
 | **朝夕** | *I Ching*, Qian: "君子终日乾乾，**夕**惕若厉" ("The noble one is diligent all day; at night still watchful"); idiom "只争朝夕" (seize every moment) | Morning is the plan for the day; evening is looking back. English `My Day` rather than `Morning & Evening`, because it is a smart list aligned with To Do's namesake feature. |
 | **一隅** | *Records of the Grand Historian*, Annals of Qin: "**偏安一隅**" (content to hold one corner); Zhuge Liang's *Memorial on Going to War*: "苟全性命于乱世，不求闻达于诸侯" (the spirit of withdrawal) | 一隅 is "a corner". Emphasises keeping things private, unshared, only yours — matching local-first. English `Private` rather than `Corner`, because users need to instantly understand "this is private", not "this is a corner". |
 
-### 5.2 Differences from To Do
+### 5.2 Lists and Views
 
-To Do's default list is `Tasks` and its "My Day" is `My Day`; both are kept. But To Do's `Flagged` (star) and `Planned` (with a due date) have **no** counterpart list here — starring is a task attribute (`importance` field), not a list. `Reminders` and `Private` are new in this project.
-
-Why: To Do's smart lists are "several views of the same set of tasks"; our positioning is closer to "four spaces of different natures" — a default landing place, a reminder pile, a today view, a private zone. **Views can multiply indefinitely; spaces must be few**, or users won't know where to put things.
+Each task belongs to one list. A task in **Tasks** can also appear in **My Day**, **Important** and **Planned** at the same time. Adding a star, choosing a due date or selecting a task for today leaves its original list unchanged.
 
 ---
 
@@ -202,16 +177,17 @@ Why: To Do's smart lists are "several views of the same set of tasks"; our posit
 
 | Rule | Content |
 | --- | --- |
-| Code identifiers | Always English (`tasks` / `reminders` / `my-day` / `private`) |
-| UI copy | Switches by locale: four Chinese names in Chinese UI, four English names in English UI, **no transliteration** |
-| Variable naming | `My Day` is `myDay` (code) / `my-day` (config & filenames) |
-| DB field | Stays `my_day_date` (see design doc §4.1) |
-| Built-in lists | None of the four can be deleted; renameable (except `Private`, locked state in v1 design) |
+| Documentation | Use the product and feature names of the document's language, including in headings, examples and tables. |
+| UI copy | Translate built-in labels using §5. Preserve names users give their own lists. |
+| Technical identifiers | Keep package names, paths, URLs and protocol fields unchanged across languages. |
+| List identifiers | The SQL design reserves `tasks`, `reminders` and `private` for built-in lists. |
+| My Day | `myDayDate` is the task field in TypeScript. The [SQL design](design.md) (§4.1) uses `my_day_date`. |
+| Built-in lists | The design protects built-in lists from deletion and reserves the name **Private** for the locked list. |
 
 ---
 
 ## 7. Open Items
 
-1. Whether npm `clepse` should register a scope (`@clepse/*`) for split package publishing
-2. Whether the four lists' English names should allow localised overrides (custom UI users may want another language)
+1. Whether to publish any of the private `@clepse/*` workspace packages to npm
+2. Whether custom interfaces may override the built-in list and view labels
 3. Trademark and app store availability (see §4.2)
